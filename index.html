@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Estudo</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+  :root {
+    color-scheme:light;
+    --ink:#1c1c1e; --muted:#55555c; --blue:#005fc7; --blue-tint:#eaf3ff;
+    --group:#f2f2f7; --separator:#d6d6dc; --white:#fff;
+    --tab-height:3.85rem;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  }
+
+  *,*::before,*::after { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:#fff; color:var(--ink); font:1rem/1.49 var(--font); }
+  h1,h2,h3,p { margin:0; }
+  h1 { font-size:clamp(2rem,7vw,2.4rem); line-height:1.13; font-weight:750; letter-spacing:-.043em; }
+  h2 { font-size:1.28rem; line-height:1.23; font-weight:690; letter-spacing:-.023em; }
+  h3 { font-size:1rem; line-height:1.38; font-weight:650; }
+  p,a,li { overflow-wrap:anywhere; }
+  a { color:var(--blue); text-decoration-color:var(--blue); text-underline-offset:.2em; }
+  button,input,select,textarea { font:inherit; }
+  button,input[type=number],select,textarea {
+    min-height:2.75rem; border:1px solid var(--separator); border-radius:.64rem;
+    color:var(--ink); background:var(--white); padding:.48rem .75rem;
+  }
+  button { cursor:pointer; font-weight:620; touch-action:manipulation; }
+  button.quiet { color:var(--blue); border-color:transparent; background:transparent; }
+  button.primary { color:#fff; border-color:var(--blue); background:var(--blue); }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+  input[type=radio],input[type=checkbox] { inline-size:1.13rem; block-size:1.13rem; flex:none; margin:0; accent-color:var(--blue); }
+  input[type=number] { width:5.2rem; }
+  textarea { display:block; width:100%; min-height:4.7rem; margin-top:.4rem; resize:vertical; }
+  select { max-width:100%; }
+
+  .wrap { max-width:46rem; margin-inline:auto; padding-left:max(clamp(1rem,4.4vw,2rem),env(safe-area-inset-left)); padding-right:max(clamp(1rem,4.4vw,2rem),env(safe-area-inset-right)); }
+  main { padding-top:max(clamp(1.05rem,3.8vw,2.1rem),env(safe-area-inset-top)); padding-bottom:calc(var(--tab-height) + env(safe-area-inset-bottom) + 1.65rem); }
+  .tabbar {
+    position:fixed; z-index:5; inset:auto 0 0;
+    background:#fff; border-top:1px solid var(--separator); padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+  }
+  nav { display:flex; max-width:35rem; margin-inline:auto; min-height:var(--tab-height); padding:.18rem .35rem; }
+  nav button {
+    display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center;
+    gap:.2rem; min-width:0; min-height:3.42rem; padding:.25rem .22rem;
+    color:var(--muted); background:transparent; border:0; border-radius:.55rem;
+    font-size:.78rem; font-weight:610; line-height:1.2;
+  }
+  nav button[aria-selected="true"] { color:var(--blue); }
+  .tab-icon { position:relative; display:block; width:1.24rem; height:1.24rem; }
+  .tab-icon.book { border:1.6px solid currentColor; border-radius:.21rem; }
+  .tab-icon.book::after { content:""; position:absolute; inset:0 auto 0 50%; border-left:1.4px solid currentColor; }
+  .tab-icon.chart {
+    background:linear-gradient(currentColor,currentColor) .05rem bottom/.22rem .48rem no-repeat,
+               linear-gradient(currentColor,currentColor) center bottom/.22rem .79rem no-repeat,
+               linear-gradient(currentColor,currentColor) calc(100% - .05rem) bottom/.22rem 1.13rem no-repeat;
+  }
+  .tab-icon.calendar { border:1.6px solid currentColor; border-radius:.22rem; }
+  .tab-icon.calendar::before { content:""; position:absolute; inset:.28rem 0 auto; border-top:1.5px solid currentColor; }
+  .tab-icon.calendar::after { content:""; position:absolute; top:-.23rem; left:.21rem; width:.12rem; height:.34rem; background:currentColor; border-radius:1px; box-shadow:.54rem 0 currentColor; }
+
+  .view-title { margin:0 0 1.13rem; }
+  .row { display:flex; flex-wrap:wrap; gap:.56rem; align-items:center; }
+  .small { font-size:.875rem; color:var(--muted); }
+  .nowrap { white-space:nowrap; }
+  .card { margin:.82rem 0; border-radius:1rem; background:var(--group); padding:clamp(.9rem,3.8vw,1.35rem); }
+  .card > h2 { margin-bottom:.55rem; }
+  #offline-ready { margin-top:1rem; color:var(--muted); }
+  .status:empty { display:none; }
+  .status:not(:empty) { padding:.55rem .78rem; margin:0 0 .75rem; border-radius:.65rem; background:var(--blue-tint); color:var(--blue); }
+
+  .session-card { margin:0; padding:clamp(.95rem,4.3vw,1.4rem); border-radius:1rem; background:var(--group); }
+  .eyeline { display:flex; gap:.38rem .65rem; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+  .subject-name { color:var(--blue); font-size:.88rem; font-weight:650; }
+  .duration { font-size:.83rem; font-weight:650; color:var(--muted); border-radius:100px; background:#fff; padding:.2rem .62rem; }
+  .session-title { max-width:32ch; margin:.42rem 0 .59rem; font-size:clamp(1.47rem,5.6vw,1.97rem); letter-spacing:-.034em; }
+  .session-meta,.session-caption { color:var(--muted); font-size:.91rem; }
+  .session-actions { margin-top:.86rem; }
+  .session-actions .primary { flex:1; min-height:3.03rem; }
+  .session-actions .timer { flex:1 0 100%; }
+  .timer { font-size:clamp(2rem,7vw,2.75rem); line-height:1.12; font-variant-numeric:tabular-nums; font-weight:640; letter-spacing:-.045em; }
+
+  .study-tools { margin:.63rem 0; display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.25rem .45rem; }
+  .study-tools .quiet { font-size:.86rem; padding-inline:.44rem; }
+  .study-tools details { flex:1; min-width:min(100%,8.6rem); }
+  .study-tools details[open] { flex:1 0 100%; }
+  .time-control { background:var(--group); border-radius:.71rem; }
+  .time-control > summary { padding:.25rem .68rem; color:var(--blue); }
+  .time-control[open] > summary { border-bottom:1px solid var(--separator); }
+  .time-body { padding:.72rem .72rem; }
+  .time-body > p { margin:.38rem 0; }
+  .time-body label { margin-bottom:.29rem; }
+  .intro { padding:.66rem .8rem; margin:.75rem 0; border-radius:.68rem; background:var(--group); }
+  .alert { color:#713e05; background:#fff3dd; }
+
+  .study-paper { margin:0; border-radius:0; background:#fff; padding:.43rem .12rem .95rem; }
+  .study-paper h2 { margin-bottom:.49rem; }
+  .paper-grid { display:grid; gap:1.15rem; }
+  .paper-side { border-top:1px solid var(--separator); padding-top:1.05rem; }
+  .paper-side p { color:var(--muted); }
+  .paper-side h2:not(:first-child) { margin-top:.92rem; }
+  .materials { list-style:none; margin:0; padding:0; }
+  .materials li + li { border-top:1px solid var(--separator); }
+  .materials a { display:block; align-content:center; min-height:2.75rem; padding:.33rem 0; font-size:.94rem; }
+  .actions { margin-top:.7rem; }
+  .line { display:block; padding:.74rem 0; border-top:1px solid var(--separator); overflow-wrap:anywhere; }
+  .line:first-child { border-top:0; }
+  ul { margin:.34rem 0 .48rem; padding-left:1.25rem; }
+  ul li + li { margin-top:.24rem; }
+  summary { cursor:pointer; padding:.24rem 0; min-height:2.75rem; align-content:center; font-weight:630; }
+  summary::marker { color:var(--blue); }
+  label { font-size:.92rem; }
+  fieldset { border:0; padding:0; margin:0 0 .78rem; }
+  legend { font-size:1.24rem; line-height:1.25; font-weight:690; letter-spacing:-.019em; margin-bottom:.51rem; }
+  .choice { display:flex; gap:.62rem; padding:.45rem 0; min-height:2.75rem; align-items:center; }
+  #feedback { scroll-margin-top:1rem; }
+  .choice-list .choice { background:#fff; border:1px solid transparent; border-radius:.64rem; padding-inline:.68rem; }
+  .choice-list .choice + .choice { margin-top:.34rem; }
+  .choice-list .choice:has(:checked) { background:var(--blue-tint); border-color:var(--blue); }
+  .total { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.87rem; }
+  .total > div + div { border-inline-start:1px solid var(--separator); padding-inline-start:clamp(.68rem,3vw,1.45rem); }
+  .total strong { display:block; font-size:clamp(1.49rem,5.7vw,2.42rem); line-height:1.13; font-weight:720; letter-spacing:-.044em; font-variant-numeric:tabular-nums; }
+  .total .small { display:block; margin-top:.22rem; }
+  .page-grid { display:grid; gap:0 1rem; align-items:start; }
+  .page-grid .card { margin:.42rem 0 .73rem; }
+  .group-row { padding-block:.09rem .28rem; }
+  .group-row ul { margin-bottom:.66rem; }
+  .group-meta { display:flex; gap:.25rem .56rem; flex-wrap:wrap; padding:.12rem 0 .13rem .93rem; }
+  .group-meta span:nth-child(2)::before { content:"· "; }
+  .exam-head { display:flex; flex-wrap:wrap; gap:.24rem .58rem; align-items:baseline; justify-content:space-between; }
+  .exam-date { color:var(--muted); font-size:.87rem; margin:.21rem 0; }
+  .badge { display:inline-block; background:var(--blue-tint); color:var(--blue); border-radius:99px; padding:.12rem .5rem; font-weight:680; font-size:.79rem; }
+  .badge[data-status="inactive"],.badge[data-status="pending"] { background:#fff; color:var(--muted); }
+  .badge[data-status="failed"] { background:#ffebed; color:#a82436; }
+  .badge[data-status="passed"] { background:#e9f6ec; color:#23643d; }
+  .exam-result { margin-top:.48rem; }
+  .condition-text { margin:.24rem 0; color:var(--muted); font-size:.93rem; }
+  .footer-links { padding:.02rem .1rem; }
+  @media (min-width:40rem) {
+    .paper-grid { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:1.25rem; }
+    .paper-side { border-top:0; border-inline-start:1px solid var(--separator); padding:0 0 0 1.15rem; }
+    .page-grid { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+  }
+  @media (hover:hover) {
+    button:not(.primary):hover { background:#e7e7ed; }
+    nav button:hover { background:var(--group); }
+    button.primary:hover { background:#0053b1; }
+  }
+
+  .study-switch { display:flex; gap:.18rem; padding:.19rem; border-radius:.72rem; background:var(--group); margin:0 0 .86rem; }
+  .study-switch button { flex:1; min-width:0; border:1px solid transparent; background:transparent; color:var(--muted); font-size:.9rem; }
+  .study-switch button[aria-pressed="true"] { border-color:var(--separator); background:#fff; color:var(--ink); }
+  .topic-list { margin:0; padding-left:1.04rem; }
+  .topic-list li { padding:.23rem 0 .24rem .12rem; }
+  .topic-list li::marker { color:var(--blue); }
+  .session-materials { margin-top:1.2rem; padding-top:.9rem; border-top:1px solid var(--separator); }
+  .session-materials h2 { margin-bottom:.3rem; }
+  .session-reason,.support-note { margin-top:.5rem; }
+  .library-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem .8rem; margin:.95rem 0; }
+  .library-head select { padding-right:.3rem; margin-inline-start:.35rem; max-width:17rem; }
+  .library-head label { color:var(--muted); }
+  .library-group { margin:0 0 1.15rem; }
+  .library-group h3 { font-size:.91rem; margin:0 0 .4rem .08rem; color:var(--muted); }
+  .library-group > div { background:var(--group); border-radius:.78rem; padding-inline:.73rem; }
+  .library-session {
+    display:flex; align-items:center; justify-content:space-between; gap:.55rem; width:100%;
+    padding:.64rem 0; text-align:left; border:0; border-radius:0; background:transparent; font-weight:400;
+  }
+  .library-session + .library-session { border-top:1px solid var(--separator); }
+  .library-session strong { display:block; line-height:1.23; }
+  .library-session small,.library-duration { display:block; color:var(--muted); font-size:.82rem; }
+  .library-session small { margin-top:.21rem; }
+  .library-duration { white-space:nowrap; padding-left:.18rem; }
+  .next-exam {
+    display:flex; justify-content:space-between; align-items:center; gap:.35rem .7rem;
+    padding:.85rem 1rem; border-radius:.95rem; background:var(--blue-tint); margin:0 0 1.05rem;
+  }
+  .next-exam h2 { margin:.12rem 0 .23rem; font-size:clamp(1.09rem,4vw,1.34rem); }
+  .next-exam strong { color:var(--blue); text-align:right; font-size:clamp(1.18rem,5vw,1.72rem); letter-spacing:-.03em; flex:none; }
+  .next-label { color:var(--blue); font-size:.82rem; font-weight:670; }
+  .activities { list-style:none; margin:0; padding:0; }
+  .activities li { display:grid; grid-template-columns:3rem minmax(0,1fr); gap:.45rem; padding:.62rem 0; border-bottom:1px solid var(--separator); }
+  .activities li:last-child { border-bottom:0; }
+  .activities li > span:first-child { color:var(--blue); font-variant-numeric:tabular-nums; }
+  .material-meta { display:block; margin:.08rem 0; }
+  .library-session { display:grid; grid-template-columns:1.55rem minmax(0,1fr) max-content; }
+  .library-session.next-row { color:var(--blue); }
+  .sequence-number { font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums; text-align:center; }
+  .subject-progress { border-bottom:1px solid var(--separator); }
+  .subject-progress > summary { display:block; padding:.78rem 1.15rem .72rem 0; position:relative; cursor:pointer; }
+  .subject-progress > summary::-webkit-details-marker { display:none; }
+  .subject-progress > summary::after { position:absolute; right:.17rem; top:.85rem; content:"›"; color:var(--blue); }
+  .subject-progress[open] > summary::after { transform:rotate(90deg); }
+  .subject-progress-title,.subject-progress-meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.3rem .6rem; }
+  .subject-progress-title time,.pending-text { color:var(--muted); font-size:.82rem; }
+  .subject-progress progress { display:block; appearance:none; border:0; width:100%; height:.36rem; margin:.42rem 0; background:var(--group); border-radius:1rem; overflow:hidden; }
+  .subject-progress progress::-webkit-progress-bar { background:var(--group); }
+  .subject-progress progress::-webkit-progress-value { background:var(--blue); }
+  .subject-progress progress::-moz-progress-bar { background:var(--blue); }
+  .agenda-event button.retake-toggle { min-height:2.75rem; margin-left:-.5rem; }
+  .agenda { margin:1.12rem 0 .8rem; }
+  .agenda h2 { margin-bottom:.25rem; }
+  .agenda-day {
+    display:grid; grid-template-columns:3rem minmax(0,1fr); align-items:start; gap:.62rem;
+    padding:.58rem 0; border-bottom:1px solid var(--separator);
+    scroll-margin-top:.45rem;
+  }
+  .day-tile {
+    display:grid; justify-items:center; align-items:center; min-height:3.3rem; padding:.2rem .15rem;
+    background:var(--group); border-radius:.7rem; color:var(--muted); font-size:.74rem; line-height:1.13;
+  }
+  .day-tile strong { color:var(--ink); font-size:1.17rem; font-variant-numeric:tabular-nums; }
+  .day-tile small { font-size:.71rem; }
+  .agenda-event { padding:.07rem 0; }
+  .agenda-event + .agenda-event { padding-top:.44rem; margin-top:.34rem; border-top:1px solid var(--separator); }
+  .agenda-event .exam-date { margin:.22rem 0 .06rem; }
+  .deadline-disclosure { margin:.64rem 0; padding:.08rem .7rem; border:1px solid var(--separator); border-radius:.72rem; }
+  .deadline-disclosure summary > span { float:right; color:var(--muted); font-weight:520; }
+  .deadline-disclosure .agenda-day:last-child { border-bottom:0; }
+  .no-dates { padding:.68rem 0; }
+  @media (max-width:22rem) {
+    .library-head select { max-width:12rem; }
+    .month-controls h2 { font-size:1rem; }
+    .month-day { min-height:2.56rem; }
+    .agenda-day { grid-template-columns:2.7rem minmax(0,1fr); }
+  }
+  @media (hover:hover) {
+    button.month-day[aria-current="date"]:hover { background:#0053b1; color:#fff; }
+    button.library-session:hover { color:var(--blue); background:transparent; }
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <p id="status" class="status small" role="status"></p>
+  <section id="study" role="tabpanel" aria-labelledby="tab-study"></section>
+  <section id="progress" role="tabpanel" aria-labelledby="tab-progress" hidden></section>
+  <section id="dates" role="tabpanel" aria-labelledby="tab-dates" hidden></section>
+  <p id="offline-ready" class="small" role="status" hidden>Disponível offline neste dispositivo.</p>
+</main>
+<footer class="tabbar">
+  <nav role="tablist" aria-label="Secções">
+      <button id="tab-study" type="button" data-tab="study" role="tab" aria-controls="study" aria-selected="true"><span class="tab-icon book" aria-hidden="true"></span>Estudar</button>
+      <button id="tab-progress" type="button" data-tab="progress" role="tab" aria-controls="progress" aria-selected="false" tabindex="-1"><span class="tab-icon chart" aria-hidden="true"></span>Progresso</button>
+      <button id="tab-dates" type="button" data-tab="dates" role="tab" aria-controls="dates" aria-selected="false" tabindex="-1"><span class="tab-icon calendar" aria-hidden="true"></span>Prazos</button>
+    </nav>
+</footer>
+<script>
+"use strict";
+
+// As ligações a materiais mantêm-se relativas à aplicação. Os dados permanecem locais.
+const SUBJECTS = {
+  ao: {name:"Claude Associate", lead:3},
+  ar: {name:"Claude Architect", lead:16},
+  si: {name:"Segurança Informática", lead:15},
+  rc: {name:"Redes de Comunicação III", lead:18},
+  bd: {name:"Bases de Dados II", lead:18},
+  am: {name:"Análise Matemática", lead:34},
+  sd: {name:"Sistemas Distribuídos", lead:25}
+};
+
+const DATES = [
+  ["aot","ao","2026-12-04","","Claude Certified Associate – Foundations"],
+  ["art","ar","2026-12-22","","Claude Certified Architect – Foundations"],
+  ["si-n","si","2027-01-08","14:00","Frequência"],
+  ["rc-n","rc","2027-01-11","09:00","Frequência"],
+  ["bd-n","bd","2027-01-13","09:00","Frequência"],
+  ["am-n","am","2027-01-15","09:00","Exame"],
+  ["sd-n","sd","2027-01-20","09:00","Exame"],
+  ["am-r","am","2027-02-04","14:00","Exame de Recurso","retake","am-n"],
+  ["sd-r","sd","2027-02-08","14:00","Exame de Recurso","retake","sd-n"],
+  ["si-r","si","2027-02-10","09:00","Exame de Recurso","retake","si-n"],
+  ["rc-r","rc","2027-02-12","09:00","Exame de Recurso","retake","rc-n"],
+  ["bd-r","bd","2027-02-15","09:00","Exame de Recurso","retake","bd-n"]
+].map(([id,subject,day,time,title,kind="exam",parent]) => ({id,subject,day,time,title,kind,parent}));
+
+const CONDITIONS = [
+  {id:"sd-work", subject:"sd", day:null, label:"Confirmar trabalho e sprints", detail:"Aprovação prévia no trabalho para admissão à época normal. Em recurso, mantêm-se os mínimos de 9,5 no trabalho e no exame. Confirmar a nota individual, sprints e prazos com o docente.", url:"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=49702"},
+  {id:"sd-regime", subject:"sd", day:"2027-01-20", label:"Confirmar regime aplicável", detail:"Para quem estiver abrangido pelo ponto 2.4, comunicar a opção de regime alternativo até à data da época normal.", url:"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=49702"},
+  {id:"rc-project", subject:"rc", day:"2026-12-13", label:"Confirmar prazo e entrega do TP6", detail:"13/12 às 23h59 publicado para os turnos 1–2. Confirmar o turno e o prazo que se aplica. A entrega exige dois documentos.", url:"https://moodle.estgv.ipv.pt/course/section.php?id=10128"},
+  {id:"bd-project", subject:"bd", day:"2027-01-13", label:"Confirmar projeto, tarefas e via de entrega", detail:"Prova, tarefas e projeto têm mínimo de 9,5 cada. A data mostrada é a da prova normal. O prazo de entrega depende da época aplicável.", url:"https://moodle.estgv.ipv.pt/pluginfile.php/58652/course/section/10894/FichaBDII.pdf"},
+  {id:"am-signup", subject:"am", day:null, label:"Confirmar inscrição e formulário", detail:"A pré-inscrição na época normal é obrigatória. Confirmar prazo e instruções do formulário autorizado.", url:"https://moodle.estgv.ipv.pt/course/section.php?id=9915"},
+  {id:"si-rules", subject:"si", day:null, label:"Confirmar critérios e eventual entrega", detail:"Ponderação, nota mínima, admissibilidade e matéria específica por confirmar com o docente."}
+];
+
+// Sessões do currículo e referências de estudo.
+const sessions = [
+  {"id":"ao1","recovery":"Escreve um pedido de quatro linhas para comparar duas fichas com datas contraditórias. Faz uma lista de dois factos a confirmar e define quando encaminhas para revisão humana.","subject":"ao","title":"Prompts, validação e revisão humana","min":30,"full":60,"value":3,"deps":[],"topics":["Estrutura de prompts e decomposição de tarefas","Validação de factos, números e citações","Critérios de aceitação e revisão humana","Reformulação após um erro"],"outcomes":["Escrever um pedido com objetivo, contexto, fontes e formato.","Identificar o que precisa de verificação e confirmar as afirmações na fonte.","Decidir quando rever, reformular ou encaminhar o resultado para uma pessoa."],"sources":[{"name":"Guia oficial Claude Certified Associate – Foundations","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946524/Claude_Certified_Associate_-_Foundations_Exam_Guide.pdf#page=4","type":"Guia oficial","location":"§ 6, objetivos e domínios."}],"stage":"Diagnóstico e prática","activities":["Responde ao diagnóstico A1–A3 abaixo. Marca a decisão que te deixou menos seguro.","Lê os objetivos do § 6 e escreve o pedido da pergunta P1. Explicita o custo desconhecido e a divergência.","Testa o pedido em duas propostas públicas ou fictícias. Confere três afirmações e reescreve-o.","Responde a P2 sem consultar a solução. Justifica a seleção de modelo e o teste de qualidade."],"prompt":["A1 · Claude extraiu 48 candidaturas elegíveis. O ficheiro tem linhas repetidas por candidato e a regra de elegibilidade está noutra folha. Que verificações fazes antes de comunicar o total?","A2 · Uma equipa escreve todos os meses o mesmo tipo de relatório com dados diferentes. Onde colocas as instruções persistentes, onde colocas os dados do mês e quem aprova?","A3 · O ficheiro de pedidos inclui dados sensíveis que a política proíbe enviar. O relatório só precisa da contagem por categoria. Que formato de entrada usas?","P1 · Prompt. Escreve um pedido de até quatro linhas para comparar duas propostas públicas por custo, prazo e manutenção. Os documentos divergem sobre o prazo e um custo falta. Define a saída.","P2 · Seleção. Para formatar 300 descrições curtas e para comparar duas propostas contraditórias com riscos técnicos, que tipo de modelo experimentarias primeiro em cada tarefa? Como decidirias se manténs a escolha?"],"solution":["A1: confirmar regra, deduplicar por identificador e confrontar casos limite.","A2: Project para instruções, ficheiro versionado para dados e responsável pela aprovação.","A3: agregar localmente. P1: explicitar fontes, divergência e custo em falta. P2: testar modelo rápido na tarefa repetitiva e mais capaz na análise complexa; comparar qualidade, tempo e custo."],"preparation":"No § 6 do guia confirma o papel das instruções e da revisão humana. Exemplo: se a fonte indica «estimativa de 10 €», mantém a incerteza e cita a fonte em vez de apresentar 10 € como preço confirmado."},
+  {"id":"ao2","preparation":"No § 8 do guia Associate, lê a justificação de um exemplo. Exemplo: conserva as regras permanentes nas instruções do Project e substitui apenas o ficheiro mensal que contém os dados.","recovery":"Uma política nova e uma antiga coexistem num Project. Desenha dois testes com uma só variável diferente e decide quem aprova o resultado.","subject":"ao","title":"Escolhas de produto, governação e prática","min":30,"full":60,"value":3,"deps":["ao1"],"topics":["Chat, Projects, Research e Artifacts","Seleção de modelo por custo, rapidez e qualidade","Instruções persistentes, dados e governação","Diagnóstico de problemas de contexto e fontes"],"outcomes":["Escolher e justificar uma funcionalidade e um modelo para uma tarefa.","Distinguir as instruções de um Project dos seus ficheiros de referência.","Decidir que dados usar, quem aprova e como corrigir uma resposta que não cumpre o objetivo."],"sources":[{"name":"Guia oficial Claude Certified Associate – Foundations","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946524/Claude_Certified_Associate_-_Foundations_Exam_Guide.pdf#page=7","type":"Guia oficial","location":"§ 8, exemplos públicos e justificações."}],"stage":"Prática e preparação final","activities":["Distingue instruções de Project de fontes e confirma o princípio de minimização.","Resolve P3 e P4 sem consultar as justificações. Escreve o teste que separa as causas.","Faz os três exemplos oficiais do § 8 antes de abrir o racional.","Revê o erro principal. Repete uma decisão sem consulta e explica quando intervém uma pessoa."],"prompt":["P3 · Diagnóstico. Um Project começou a indicar o procedimento antigo após receber a política nova. Indica duas causas possíveis e descreve um teste que as distinga.","P4 · Fluxo e governação. Uma ferramenta contacta o cliente após o rascunho do Claude. Escolhe duas alterações antes de a usar: A. aprovação humana antes do envio; B. remoção dos campos de que a tarefa prescinde; C. pedido ao modelo para ocultar a incerteza; D. envio automático quando o texto soa convincente."],"solution":["P3: testar só a versão nova como fonte explícita; verificar ficheiros antigos e instruções, mudando uma variável por teste.","P4: A e B. Aprovação humana antes do envio e minimização dos campos."]},
+  {"id":"am0","subject":"am","title":"Diagnóstico de álgebra e funções","min":8,"full":23,"value":3,"deps":[],"topics":["Frações, sinais, potências, raízes e fatorização","Domínios, gráficos, logaritmos e trigonometria inversa","Limites laterais, derivadas e substituição"],"outcomes":["Simplificar uma expressão indicando onde está definida.","Determinar um domínio e justificar continuidade na junção de dois ramos.","Reconhecer a função interior numa derivada e numa substituição."],"sources":[{"name":"Diagnóstico AM","type":"Exercícios originais","location":"Enunciados incorporados abaixo","url":null}],"diagnostic":["AM1–AM2 · Calcula 3/4 − 5/6 e 2⁻³, simplifica √18 e (x²−1)/(x−1), mantendo a restrição. Dá o domínio de arcsen(2x−1), resolve ln(x)=0 e indica onde x(x−1)<0 e onde o gráfico corta o eixo.","AM3–AM4 · Em zero, compara (eˣ−1)/x à direita com 1+x² à esquerda e no ponto. Deriva e^(x²), integra 2x e^(x²) de 0 a 1 com t=x² e indica onde dividirias o integral de |x| em [−1,1].","AM-A1 · Calcula −7−(−2) e (−3)·(−4) e explica a mudança de sinal.","AM-A2 · Divide 2/3 por −4/5 e verifica o sinal e a ordem de grandeza.","AM-A3 · Calcula (−2)³ e simplifica x³·x⁻¹, com a restrição de domínio.","AM-A4 · Fatoriza x²−5x+6 e resolve x²−5x+6<0."],"stage":"Diagnóstico","activities":["Resolve AM1 e AM2. Assinala a primeira operação, restrição ou gráfico que não sai sozinho.","Resolve AM3 e AM4; se bloqueares, escreve o primeiro passo possível.","Resolve as perguntas curtas adicionais e assinala no fim o que confirmaste sem ajuda."],"solution":["AM1 · −1/12, 1/8, 3√2 e x+1 com x≠1.","AM2 · [0,1], x=1, 0<x<1; zeros em 0 e 1. Para o arco, impor que o argumento pertença a [−1,1].","AM3 · Limite direito 1 pela derivada de eˣ em 0, limite notável ou regra de L’Hôpital justificada. À esquerda obtém-se 1 e h(0)=1.","AM4 · Derivada 2x e^(x²). Com t=x², dt=2x dx, limites 0 e 1, integral e−1. Separar o módulo em 0, onde a expressão muda de sinal.","AM-A1 · −5 e 12. Subtrair um negativo equivale a somar o oposto, e o produto de dois negativos é positivo.","AM-A2 · −5/6. Multiplica 2/3 por −5/4.","AM-A3 · −8 e x², com x≠0.","AM-A4 · (x−2)(x−3), negativo só em ]2,3[."],"verifies":{"am-sign":"Operações com sinais (AM-A1)","am1":"Operações com frações (AM1 e AM-A2)","am-power":"Potências e raízes (AM1 e AM-A3)","am-factor":"Fatorização, restrições e sinais (AM1, AM2 e AM-A4)"}},
+  {"id":"si0","subject":"si","title":"Diagnóstico de fundamentos de segurança","min":8,"full":15,"value":3,"deps":[],"topics":["Confidencialidade, integridade e disponibilidade","Chaves, cifra, resumo e assinatura","Segmentação, autenticação e VPN"],"outcomes":["Identificar o objetivo afetado num incidente e propor um controlo.","Escolher a chave certa para proteger a mensagem ou verificar a origem.","Dizer onde atua um controlo e como testar o seu efeito."],"sources":[{"name":"Diagnóstico SI","type":"Exercícios originais","location":"Enunciados incorporados abaixo","url":null}],"diagnostic":["SI1 · Alguém lê um registo sem autorização, um valor é alterado por engano e uma aplicação fica indisponível. Associa um objetivo e um controlo defensivo a cada caso.","SI2–SI3 · Indica o mecanismo e as chaves para obter confidencialidade e verificar autoria. Depois desenha rede interna, convidados e acesso remoto de trabalhadores a um servidor e propõe um teste defensivo.","SI-A1 · Para um controlo preventivo de SI1, propõe um teste e indica o resultado esperado."],"stage":"Diagnóstico","activities":["Classifica os três incidentes de SI1 e justifica cada controlo.","Em SI2–SI3 escolhe as chaves e desenha a fronteira de acesso.","Resolve as perguntas curtas adicionais e assinala no fim o que confirmaste sem ajuda."],"solution":["SI1 · (a) confidencialidade, acesso por função. (b) integridade, validação e histórico que permita detetar alterações. (c) disponibilidade, redundância ou recuperação testada.","SI2 · Cifrar para a chave pública do destinatário, com decifragem pela privada correspondente, normalmente num esquema híbrido. Assinar com a privada do remetente e verificar com a sua pública autenticada. Um resumo ajuda a detetar alteração face a uma referência fidedigna.","SI3 · Separar convidados e rede interna. Filtrar tráfego dos convidados para impedir acesso ao servidor. Verificar a identidade e autorização de trabalhadores no serviço ou ponto de acesso. Terminar VPN de trabalhadores em fronteira controlada e aplicar regras. Testar que convidado é bloqueado e trabalhador autenticado só chega ao serviço concedido.","SI-A1 · Exemplo: tenta ler o registo com uma conta sem permissão. Espera acesso recusado e registo da tentativa, se a auditoria estiver configurada."],"verifies":{"si-risk":"Justificação e teste dos controlos (SI1 e SI-A1)"}},
+  {"id":"rc0","subject":"rc","title":"Diagnóstico de redes e serviços","min":8,"full":14,"value":3,"deps":[],"topics":["IPv4, prefixos, sub-redes, VLANs e gateways","DHCP, DNS e alcance de meios físicos"],"outcomes":["Calcular os limites de uma sub-rede e explicar a comunicação entre VLANs.","Distinguir falha por nome de falha de ligação e justificar o meio entre edifícios."],"sources":[{"name":"Diagnóstico RC","type":"Exercícios originais","location":"Enunciados incorporados abaixo","url":null}],"diagnostic":["RC1 · Divide 192.0.2.0/24 em quatro sub-redes iguais. Indica o prefixo, duas redes, os hosts da primeira e como ligarias VLANs diferentes.","RC2–RC3 · Um cliente recebe configuração, chega por IP e falha por nome. Explica dois testes. Escolhe meio, equipamento e separação para dois edifícios a 180 m e 24 postos num deles."],"stage":"Diagnóstico","activities":["Usa RC1 para dividir uma rede e identificar o gateway.","Usa RC2–RC3 para separar problemas de configuração e esboçar o meio de ligação.","Regista onde precisaste de ajuda na primeira resolução."],"solution":["RC1 · /26. Redes .0, .64, .128 e .192. Primeiros hosts .1–.62, broadcast .63. Encaminhamento entre VLAN por equipamento de camada 3 com interfaces configuradas.","RC2 · DHCP fornece parâmetros. DNS resolve nomes. Verificar endereço do resolvedor entregue e testar a mesma consulta com o resolvedor configurado. Comparar a resposta com o IP esperado. Um timeout aponta para acesso/serviço, uma resposta errada ou inexistente orienta para configuração/registo.","RC3 · Fibra entre edifícios e switches com interfaces óticas adequadas. Switch de acesso com portas para postos e expansão, VLAN de convidados com regras próprias. Testar ligação e isolamento a partir das duas redes."],"verifies":{"rc1":"Sub-redes IPv4 e percurso entre VLANs (RC1)"}},
+  {"id":"bd0","subject":"bd","title":"Diagnóstico de SQL e integridade","min":8,"full":14,"value":3,"deps":[],"topics":["Modelo relacional, chaves e restrições","LEFT JOIN, GROUP BY, COUNT e NULL","Índices e planos de execução"],"outcomes":["Definir regras para chaves, integridade e totais.","Contar linhas preservando clientes sem encomendas correspondentes.","Propor um índice e explicar como verificar se ajuda."],"sources":[{"name":"Diagnóstico BD","type":"Exercícios originais","location":"Enunciados incorporados abaixo","url":null}],"diagnostic":["BD1 · Com Cliente(id, nome) e Encomenda(id, cliente_id, total, estado), identifica chaves e regras para impedir encomendas órfãs e totais negativos ou nulos.","BD2–BD3 · Conta encomendas pagas por cliente em SQL, incluindo quem tem zero. Propõe um índice para procurar por cliente e estado, indica um custo e explica como o verificarias."],"stage":"Diagnóstico","activities":["Identifica PK, FK e restrições em BD1.","Escreve o início do LEFT JOIN de BD2 e propõe um índice em BD3.","Assinala se bloqueaste antes ou depois de obter a tabela intermédia."],"solution":["BD1 · PK nos dois id; FK de Encomenda.cliente_id para Cliente.id; NOT NULL e CHECK (total >= 0). Se cliente for obrigatório usar NOT NULL também na FK.","BD2 · SELECT c.id, c.nome, COUNT(e.id) FROM Cliente c LEFT JOIN Encomenda e ON e.cliente_id=c.id AND e.estado='paga' GROUP BY c.id,c.nome; ou equivalente.","BD3 · Índice composto em (cliente_id, estado) como candidato. Discutir espaço e custo de manutenção em escrita. Verificar com EXPLAIN e medir com dados representativos."],"verifies":{"bd1":"Integridade e LEFT JOIN (BD1 e BD2)"}},
+  {"id":"sd0","subject":"sd","title":"Diagnóstico de transporte e replicação","min":8,"full":14,"value":3,"deps":[],"topics":["TCP e UDP","Numeração, deteção de duplicados e entrega fora de ordem","Maiorias, partições e repetição de pedidos"],"outcomes":["Escolher transporte pelo tipo de aplicação.","Traçar a ordem de entrega e explicar onde uma escrita pode ser confirmada."],"sources":[{"name":"Diagnóstico SD","type":"Exercícios originais","location":"Enunciados incorporados abaixo","url":null}],"diagnostic":["SD1 · Escolhe transporte para um ficheiro íntegro e para amostras frequentes que podem expirar. Explica o que a aplicação ainda precisa de verificar.","SD2–SD3 · O recetor esperava 5 e chegou 5, 7, 6, 7. Regista retenção e entrega. Numa partição 2+1, indica onde pode confirmar com maioria e como tratar a repetição do pedido."],"stage":"Diagnóstico","activities":["Escolhe TCP ou UDP em SD1 e justifica.","Faz o traço SD2 e desenha a partição SD3.","Regista onde confundiste receção e entrega, ou maioria e nós vivos."],"solution":["SD1 · TCP para o ficheiro, com verificação da completude ou integridade ao nível da aplicação. UDP pode servir as amostras se a aplicação tolerar perda e ordenar ou descartar pelo identificador ou instante.","SD2 · Entregar 5. Reter 7. Ao chegar 6, entregar 6 e depois 7. Descartar a cópia final de 7. Se faltar 6, a aplicação precisa de política de timeout e recuperação ou abandono explícito, conforme o contrato.","SD3 · O lado com duas pode confirmar segundo a regra de maioria. O lado isolado não atinge quórum. Reutilizar identificador de operação e guardar resultado ou executar uma operação idempotente para permitir repetição segura."],"verifies":{"sd1":"Transportes e entrega fora de ordem (SD1 e SD2)"}},
+  {"id":"am1","recovery":"Reduz 5/12 e 7/18 ao mesmo denominador, subtrai e usa uma estimativa para verificar o sinal. Depois refaz invertendo a ordem.","subject":"am","title":"Operações com frações","min":14,"full":45,"value":3,"deps":["am-sign"],"topics":["Frações equivalentes e denominador comum","Adição, subtração e divisão de frações","Estimativa de sinal e ordem de grandeza"],"outcomes":["Obter um denominador comum e somar ou subtrair frações.","Dividir duas frações e verificar se o sinal e a ordem de grandeza do resultado fazem sentido."],"sources":[{"name":"Exercícios Operações com frações","type":"Prática original","location":"Enunciados incorporados abaixo","url":null},{"name":"SIACUA · Matemática do Ensino Básico","url":"https://siacua2.web.ua.pt/siacua/courses/matbas?uc=Matem%C3%A1tica%20B%C3%A1sico","type":"Módulo","location":"Consulta o módulo indicado na sequência da sessão."}],"stage":"Fundamentos","activities":["Revê frações equivalentes e denominador comum no módulo Números e Operações. Faz 3/4 − 5/6 com papel.","Calcula 2/3 − 7/8, −1/2 + 5/6 e 3/5 ÷ 9/10 sem consultar o exemplo.","Refaz uma das operações com valores diferentes e verifica sinal e ordem de grandeza."],"solution":["3/4 − 5/6 = −1/12. Em 2/3 − 7/8 usa 24 como denominador e obtém −5/24. Em −1/2 + 5/6 usa 6 e obtém 1/3. Para dividir, multiplica por 10/9 e obténs 2/3."],"prompt":["Calcula 3/4 − 5/6, 2/3 − 7/8, −1/2 + 5/6 e 3/5 ÷ 9/10."],"preparation":"No SIACUA, Matemática do Ensino Básico → Números e Operações, revê frações equivalentes. Exemplo: 1/2−1/3 = 3/6−2/6 = 1/6."},
+  {"id":"am2","recovery":"Determina separadamente o domínio de √(x−1), ln(3−x) e arcsen(x/2). Esboça a interseção dos três intervalos e testa os extremos.","subject":"am","title":"Domínios, gráficos e trigonometria inversa","min":18,"full":45,"value":3,"deps":["am-graphs"],"topics":["Domínio de raízes, logaritmos e arcos","Radianos, função inversa e restrições de argumento","Gráficos, interseções e regiões no plano"],"outcomes":["Transformar a restrição de um argumento no domínio da função.","Esboçar a região descrita por duas ou mais desigualdades."],"sources":[{"name":"Exercícios Domínios, gráficos e trigonometria inversa","type":"Prática original","location":"Enunciados incorporados abaixo","url":null},{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G1.1–G1.2 · p. 1."},{"name":"Exame normal 2024/25","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43429","type":"Documento","location":"G1.1 · p. 1."}],"stage":"Conceitos e prática guiada","activities":["Resolve o domínio de raiz, logaritmo e arco-seno escrevendo primeiro as restrições de argumento.","Resolve G1.1–G1.2 da normal 2025/26. Usa radianos e verifica os extremos do intervalo.","Faz G1.1 da normal 2024/25 e justifica por que mudaram os limites."],"prompt":["Determina o domínio de √(x−2), ln(5−x) e arcsen(2x−1), primeiro em separado."],"solution":["Raiz: x≥2. Logaritmo: x<5. Arco-seno: −1≤2x−1≤1, logo 0≤x≤1."],"preparation":"Usa o G1.1 do exame normal para reconhecer o tipo de questão. A regra é impor radicando ≥0, argumento do logaritmo >0 e argumento do arco-seno em [−1,1]. Exemplo: ln(x−2) exige x>2."},
+  {"id":"am3","recovery":"Estuda f(x)=x+1 para x<0 e f(x)=x²+2 para x≥0. Regista numa tabela os dois limites e o valor da função em zero. Indica qual teria de mudar.","subject":"am","title":"Limites laterais e continuidade","min":18,"full":45,"value":3,"deps":["am2"],"topics":["Limites laterais e valor no ponto","Continuidade de uma função por ramos","Continuidade e integrabilidade em questões de exame"],"outcomes":["Calcular separadamente os limites laterais e o valor da função num ponto.","Justificar continuidade ou descontinuidade no ponto de junção."],"sources":[{"name":"Exercícios Limites laterais e continuidade","type":"Prática original","location":"Enunciados incorporados abaixo","url":null},{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G1.4 · p. 1."},{"name":"Exame normal 2024/25","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43429","type":"Documento","location":"G1.4 · p. 1."}],"stage":"Conceitos e prática guiada","activities":["Separa limite esquerdo, direito e valor no ponto no exercício AM3.","Faz G1.4.1 da normal 2025/26. Calcula os dois limites antes de comparar.","Repete G1.4.1 da normal 2024/25 e distingue continuidade de integrabilidade em G1.4.2."],"prompt":["AM3 · Define h(x)=1+x² para x≤0 e h(x)=(eˣ−1)/x para x>0. Calcula os limites laterais, h(0) e decide se h é contínua em 0."],"solution":["AM3 · h(0)=1, o limite esquerdo é 1 e o direito é 1 pela derivada de eˣ em 0. Logo h é contínua no ponto."],"preparation":"Usa o G1.4 do exame normal para localizar a junção. Num ponto, continuidade exige que limite esquerdo, limite direito e valor coincidam. Exemplo: se f(x)=x+1 à esquerda de 0 e 1+x² a partir de 0, os três valores são 1."},
+  {"id":"am4","subject":"am","title":"Primitivas e substituição","min":18,"full":50,"value":3,"deps":["am-der"],"topics":["Primitivas imediatas","Regra da cadeia invertida e substituição","Integral definido e mudança dos limites"],"outcomes":["Reconhecer a substituição e reescrever os limites na variável certa.","Verificar uma primitiva por derivação."],"sources":[{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G2.1–G2.2 · p. 1."},{"name":"Integração de funções de uma variável","url":"https://siacua2.web.ua.pt/siacua/courses/integracao?uc=C%C3%A1lculo%20I%20-%20C","type":"Módulo","location":"Técnicas de integração · substituição."}],"stage":"Exemplos e prática guiada","activities":["No SIACUA, separa as primitivas imediatas das que exigem substituição. Confere o exemplo ∫2x e^(x²) dx por derivação.","Em G2.2 da normal 2025/26, encontra a variável e os novos limites. Depois calcula o integral.","Resolve G2.1 e confirma uma parcela por derivação, sem repetir o exemplo à vista."],"preparation":"Em Integração de funções de uma variável no SIACUA, começa pela substituição. Exemplo: em ∫2x cos(x²)dx, usa t=x² e dt=2x dx para obter sen(x²)+C."},
+  {"id":"am5","subject":"am","title":"Áreas e integrandos com módulo","min":18,"full":45,"value":3,"deps":["am2","am4"],"topics":["Interseções, sinal e módulo","Áreas entre curvas","Integrais por intervalos"],"outcomes":["Encontrar pontos de interseção e identificar a curva superior.","Dividir o integral quando o sinal ou a curva superior muda."],"sources":[{"name":"Exame de recurso 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43435","type":"Documento","location":"G3 · p. 1."},{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G2.3 · p. 1."}],"stage":"Questões de avaliação","activities":["Esboça a reta e a parábola do recurso 2025/26, G3, e determina as interseções.","Calcula G3.2 e verifica por que o integrando é positivo no intervalo.","Na normal 2025/26, G2.3, encontra a mudança de sinal e escreve as duas parcelas do integral."],"preparation":"Revê regiões em Integração de funções de uma variável, no SIACUA da sessão de integração. Entre y=x e y=x², as interseções são 0 e 1 e testar x=1/2 mostra que a altura é x−x²."},
+  {"id":"am6","subject":"am","title":"Equações diferenciais e valor inicial","min":20,"full":45,"value":3,"deps":["am-sep"],"topics":["Separação de variáveis","Equações exatas e derivadas cruzadas","Solução particular e equação característica"],"outcomes":["Distinguir uma equação separável de uma exata e escolher o método.","Determinar e verificar uma solução particular a partir do dado inicial."],"sources":[{"name":"Exercícios Equações diferenciais e valor inicial","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G4 · p. 2."},{"name":"Equações diferenciais ordinárias","url":"https://siacua2.web.ua.pt/siacua/courses/edos?uc=C%C3%A1lculo%20I%20-%20C","type":"Módulo","location":"Módulo EDO de primeira ordem."}],"stage":"Prática guiada","activities":["Calcula ∂A/∂y e ∂B/∂x separadamente em G4.1 da normal 2025/26.","Resolve G4.2, encontra a constante a partir do dado inicial e verifica a solução.","Volta a AM5: explica como distingues separável de exata antes de começar."],"prompt":["AM5 · Resolve y′=2xy com y(0)=1. Depois verifica se (2xy+1) dx + x² dy = 0 é exata e identifica uma primitiva potencial."],"solution":["AM5 · y=e^(x²), confirmada por derivação e pela condição inicial. As derivadas cruzadas valem ambas 2x. Um potencial é x²y+x."],"preparation":"Em Equações diferenciais ordinárias no SIACUA, consulta as equações exatas. Exemplo: em 2x dx+2y dy=0, as derivadas cruzadas são ambas zero e o potencial x²+y² é constante."},
+  {"id":"am7","subject":"am","title":"Séries, critérios e intervalos","min":20,"full":50,"value":3,"deps":["am-series"],"topics":["Série harmónica, alternância e critérios de convergência","Convergência absoluta e condicional","Raio, extremos e derivação de séries de potências"],"outcomes":["Justificar o critério escolhido e dizer se a série converge.","Determinar o intervalo de convergência, testando os dois extremos."],"sources":[{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G7 · p. 2."},{"name":"Caderno de exercícios","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43403","type":"Documento","location":"Capítulo IV · séries de potências."}],"stage":"Questões de avaliação","activities":["Revê raio de convergência e escreve uma tabela com interior e extremos.","Faz G7.1–G7.2 da normal 2025/26. Em cada extremo identifica a série resultante.","Faz G7.3 no interior e identifica a relação com a série geométrica."],"preparation":"No Capítulo IV do caderno, consulta séries de potências. Exemplo: ∑xⁿ converge para |x|<1. Testa ±1 separadamente: em ambos os extremos o termo geral não tende para 0."},
+  {"id":"am8","preparation":"Revê equações lineares de primeira ordem em Equações diferenciais ordinárias, no SIACUA. Exemplo: para y′+2y=1, multiplicar por e²ˣ transforma o lado esquerdo na derivada de e²ˣy.","subject":"am","title":"Integrais impróprios, fator integrante e Taylor","min":18,"full":45,"value":1,"deps":["am-integral","am6","am7"],"topics":["Integrais impróprios","Fator integrante","Coeficientes de Taylor e Maclaurin"],"outcomes":["Escrever um integral impróprio como um limite.","Verificar um fator integrante e relacionar coeficientes com derivadas."],"sources":[{"name":"T3 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43433","type":"Documento","location":"Questão 1 · p. 1."},{"name":"Exame de recurso 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43435","type":"Documento","location":"G7.2 · p. 2."}],"stage":"Consolidação avançada","activities":["No Teste 3 de 2025/26, questão 1, identifica o fator integrante e confere a equação transformada.","No recurso 2025/26, G7.2, relaciona a derivada pedida com o coeficiente da série.","Escreve o primeiro passo de ambos os exercícios sem consultar a resolução."]},
+  {"id":"si1","subject":"si","title":"Risco, identidade e criptografia","min":16,"full":45,"value":3,"deps":["si0"],"topics":["Ativos, risco e objetivos de segurança","Identidade, autenticação e autorização","Cifra, assinaturas, resumos e chaves"],"outcomes":["Relacionar cada controlo com um objetivo de segurança.","Distinguir as chaves usadas para confidencialidade e para verificar autoria."],"sources":[{"name":"Exercícios Risco, identidade e criptografia","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"Criptografia e gestão de chaves","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=50061","type":"Documento","location":"Moodle · criptografia e chaves"}],"stage":"Conceitos e prática guiada","activities":["Relaciona risco, ativo e objetivo usando as situações de SI1.","Em SI2, desenha remetente e destinatário. Marca quem cifra, decifra, assina e verifica.","Resolve de memória um caso que exija só autoria e outro que exija confidencialidade."],"prompt":["SI1–SI2 · Para cada situação (leitura indevida, alteração acidental, indisponibilidade), escolhe o objetivo a proteger. Depois indica as chaves para obter confidencialidade e verificar autoria entre duas pessoas."],"solution":["Leitura: confidencialidade. Alteração: integridade. Indisponibilidade: disponibilidade. Para confidencialidade cifra para a chave pública do destinatário. Para autoria assina com a privada do remetente e verifica com a pública autenticada."],"preparation":"Em Criptografia e gestão de chaves, lê primeiro a diferença entre cifra e assinatura. Exemplo: Ana cifra para a chave pública de Rui e, para provar autoria, assina com a sua própria chave privada."},
+  {"id":"si2","subject":"si","title":"Segmentação, VPN e controlo de acesso","min":17,"full":45,"value":3,"deps":["si1"],"topics":["Segmentação de redes e regras de firewall","VPN e acesso remoto","Autenticação com RADIUS"],"outcomes":["Explicar onde se verifica identidade e onde se aplica uma regra de rede.","Distinguir o acesso esperado de convidados e trabalhadores num teste."],"sources":[{"name":"Exercícios Segmentação, VPN e controlo de acesso","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"VPN – Apresentação","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=55364","type":"Documento","location":"Moodle · VPN"},{"name":"RADIUS — Apresentação","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=52750","type":"Documento","location":"Moodle · RADIUS"},{"name":"Firewall e IPTables","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=56179","type":"Documento","location":"Moodle · firewalls"}],"stage":"Prática aplicada","activities":["Nas apresentações, distingue fronteira de VPN, decisão de firewall e autenticação RADIUS.","Resolve SI3 com uma tabela de fluxos permitidos e bloqueados. Justifica cada regra defensiva.","Propõe um teste para convidado e outro para trabalhador autorizado e prevê o resultado."],"prompt":["SI3 · Desenha rede interna, convidados e acesso remoto de trabalhadores a um servidor. Decide os fluxos mínimos e prevê o resultado de dois testes."],"solution":["Isola convidados e bloqueia o acesso ao servidor interno. Autentica o trabalhador no acesso remoto e permite apenas o serviço autorizado. Testa bloqueio como convidado e acesso ao serviço com a identidade autorizada."],"preparation":"Consulta VPN – Apresentação, RADIUS — Apresentação e Firewall e IPTables. Exemplo: a VPN protege o percurso, a autenticação identifica o trabalhador e a regra de firewall decide se pode chegar ao servidor."},
+  {"id":"si3","preparation":"Em Segurança Wi-Fi e nos materiais de Segurança web, começa por identificar quem pode aceder a quê. Exemplo: a rede de convidados pode ter acesso à Internet e ficar isolada do serviço de administração.","subject":"si","title":"Defesa em Wi-Fi, web e monitorização","min":15,"full":40,"value":1,"deps":["si1","si2"],"topics":["Controlo de acesso em Wi-Fi e aplicações web","Proteção de dados e monitorização","Sinais de alerta e testes de aceitação"],"outcomes":["Escolher um controlo defensivo para cada risco e dizer o que verifica.","Distinguir prevenção de deteção e indicar o que deve ser revisto."],"sources":[{"name":"Segurança Wi-Fi","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=51225","type":"Documento","location":"Apresentação Wi-Fi"},{"name":"Segurança web · materiais","url":"https://moodle.estgv.ipv.pt/course/section.php?id=11648","type":"Secção","location":null}],"stage":"Prática autónoma","activities":["Compara Wi-Fi de convidados e uma aplicação com contas. Identifica dados e limites de confiança.","Propõe um controlo defensivo e um sinal de monitorização para cada caso.","Corrige se algum sinal de deteção foi confundido com um mecanismo preventivo."]},
+  {"id":"rc1","recovery":"Divide 192.0.2.0/24 em quatro redes iguais. Para as duas primeiras, escreve rede, primeiro host e broadcast. Desenha o salto pelo gateway.","subject":"rc","title":"Sub-redes, VLAN e caminho do pacote","min":18,"full":45,"value":3,"deps":["rc0"],"topics":["Prefixos IPv4 e IPv6","Endereços de rede, hosts e broadcast IPv4","VLAN, comutação e gateway"],"outcomes":["Calcular rede e gama de hosts de uma sub-rede IPv4.","Explicar o caminho de um pacote dentro da VLAN e entre VLANs."],"sources":[{"name":"Ficha Prática nº 1 - IPv6","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=44986","type":"Pasta de fichas","location":"Ficha prática 1 · IPv6"},{"name":"Capítulo 00","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=50641","type":"Documento","location":"Apresentação · pré-requisitos, p. 5"}],"stage":"Fundamentos e prática guiada","activities":["Em RC1, calcula a dimensão de cada bloco /26 e separa rede, broadcast e hosts.","Na Ficha Prática nº 1 — IPv6, compara o prefixo IPv6 com a função do prefixo IPv4.","Traça um pacote entre VLANs e explica o papel do gateway sem consultar o desenho."],"preparation":"Em Capítulo 00, revê endereçamento antes de traçar o pacote. Exemplo: 192.0.2.0/26 ocupa .0 a .63, onde .1–.62 são hosts e .63 é broadcast."},
+  {"id":"rc2","subject":"rc","title":"DHCP, DNS e diagnóstico de serviços","min":17,"full":50,"value":3,"deps":["rc1"],"topics":["Parâmetros atribuídos por DHCP","Resolução de nomes por DNS","Diagnóstico de conectividade, resolução e serviço"],"outcomes":["Dizer que parâmetros o cliente recebe e como resolve um nome.","Propor testes distintos para acesso por IP e acesso por nome."],"sources":[{"name":"Exercícios DHCP, DNS e diagnóstico de serviços","type":"Prática original","location":"Enunciados incorporados abaixo","url":null},{"name":"Ficha Prática nº2","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=44987","type":"Pasta de fichas","location":"Ficha 2 · DHCP"},{"name":"Ficha Prática nº 3","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=44990","type":"Pasta de fichas","location":"Ficha 3 · DNS"},{"name":"Kea · configuração DHCP","url":"https://kb.isc.org/docs/kea-configuration-sections-explained","type":"Documento","location":null}],"stage":"Prática guiada","activities":["Na Ficha Prática nº 2, identifica os parâmetros entregues pelo DHCP.","Na Ficha Prática nº 3, segue uma resolução DNS e compara falha por IP com falha por nome.","Repete RC2 e prevê o resultado do segundo teste antes de o confirmar."],"prompt":["RC2 · O cliente recebe IP, chega a um servidor pelo endereço e falha por nome. Que testes distinguem erro de resolvedor, falha de ligação ao DNS e registo erróneo?"],"solution":["Compara o resolvedor atribuído e o registado. Consulta o mesmo nome diretamente nesse resolvedor. Um timeout orienta para alcance ou serviço; compara uma resposta recebida com o IP esperado."],"preparation":"Lê a introdução das Fichas Práticas n.º 2 e 3. Exemplo: conseguir chegar a um servidor pelo IP mas falhar pelo nome indica que vale a pena testar o resolvedor DNS entregue pelo DHCP."},
+  {"id":"rc3","preparation":"Lê os requisitos nas pp. 1–3 da Ficha Prática nº 6. Exemplo: se a distância exceder o alcance do enlace de cobre previsto, considera fibra e confirma interfaces compatíveis nas duas pontas.","subject":"rc","title":"Cablagem e dimensionamento do TP6","min":18,"full":45,"value":3,"deps":["rc0"],"topics":["Requisitos e documentos do TP6","Meios, distância, capacidade e segmentação","Prazo de entrega por turno"],"outcomes":["Justificar as escolhas de cablagem e equipamentos face aos requisitos.","Identificar os dois documentos exigidos e o prazo do teu turno."],"sources":[{"name":"Exercícios Cablagem e dimensionamento do TP6","type":"Prática original","location":"Enunciados incorporados abaixo","url":null},{"name":"Ficha Prática nº 6 - Atividade PROJETO DE CABLAGEM ESTRUTURADA","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=44997","type":"Pasta de fichas","location":"Pasta TP6 · enunciado e apresentação"},{"name":"TP6 Cablagem – entrega","url":"https://moodle.estgv.ipv.pt/mod/assign/view.php?id=57177","type":"Documento","location":"Entrega turnos 1–2"},{"name":"TP6 Cablagem – entrega outros turnos","url":"https://moodle.estgv.ipv.pt/mod/assign/view.php?id=57178","type":"Documento","location":"Entrega turnos 3–4"}],"stage":"Prática de projeto","activities":["No enunciado do TP6, pp. 1–3, identifica as restrições de alcance, capacidade e isolamento.","Resolve o cenário RC3 justificando meio, portas e segmentação.","Confere o desenho contra os requisitos e identifica os dois documentos pedidos no enunciado."],"prompt":["RC3 · Há dois edifícios a 180 m, 24 postos num deles e rede de convidados. Seleciona o meio, a capacidade de acesso e a forma de testar o isolamento."],"solution":["Fibra entre edifícios e interfaces óticas compatíveis. Prevê portas para postos e crescimento. Separa convidados em VLAN e testa que não atingem os serviços internos."]},
+  {"id":"rc4","subject":"rc","title":"VoIP e partilha de ficheiros","min":15,"full":45,"value":1,"deps":["rc2"],"topics":["Sinalização e áudio em VoIP","Atraso, jitter e perdas","Samba, permissões e testes de serviço"],"outcomes":["Distinguir uma chamada estabelecida de um fluxo de áudio em funcionamento.","Separar falha de rede de falha de permissões num acesso a ficheiros."],"sources":[{"name":"Ficha Prática nº 4","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=44991","type":"Pasta de fichas","location":"Ficha 4 · partilha de ficheiros"},{"name":"Ficha Prática nº 5","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=44994","type":"Pasta de fichas","location":"Ficha 5 · VoIP"}],"stage":"Prática aplicada","activities":["Na Ficha 5, identifica o que estabelece a chamada e o que transporta o áudio.","Na Ficha 4, relaciona Samba com autenticação, permissão e resolução de nomes.","Explica a primeira verificação para uma chamada sem áudio e para uma partilha inacessível."],"preparation":"Começa pelos conceitos das Fichas Práticas n.º 4 e 5. Exemplo: uma chamada pode tocar com sinalização operacional e continuar sem áudio se o fluxo de voz não passar."},
+  {"id":"bd1","recovery":"Escreve um LEFT JOIN que preserve clientes sem pedidos pagos. Prevê o resultado para três clientes inventados e compara a condição em ON e em WHERE.","subject":"bd","title":"Chaves, restrições e LEFT JOIN","min":18,"full":50,"value":3,"deps":["bd0"],"topics":["Chaves primárias, chaves estrangeiras e restrições","LEFT JOIN, filtros em ON e WHERE","Agregação, COUNT e NULL"],"outcomes":["Escrever uma consulta que devolva todos os clientes, incluindo quem tem zero encomendas pagas.","Explicar como uma restrição protege a integridade dos dados."],"sources":[{"name":"Exercícios Chaves, restrições e LEFT JOIN","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"Fichas","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=49335","type":"Pasta de fichas","location":"Pasta das fichas"}],"stage":"Fundamentos e prática guiada","activities":["Desenha o esquema Cliente–Encomenda de BD1 e simula um cliente sem encomendas.","Escreve a consulta BD2, com o filtro de pagas no ON, e testa-a no exemplo construído.","Move o filtro para WHERE e explica quais linhas desaparecem. Volta à solução correta sem consulta."],"prompt":["BD1–BD2 · Cliente(id,nome) e Encomenda(id,cliente_id,total,estado). Define as chaves e regras do total. Escreve uma consulta que conte encomendas pagas por cliente, incluindo quem tem zero."],"solution":["FK Encomenda.cliente_id para Cliente.id. NOT NULL e CHECK (total>=0). LEFT JOIN com a condição de paga no ON e COUNT(e.id), agrupando por cliente."],"preparation":"Nas Fichas, revê junções externas. Exemplo: com LEFT JOIN, um cliente sem encomendas mantém uma linha com e.id nulo. COUNT(e.id) devolve zero para esse cliente."},
+  {"id":"bd2","subject":"bd","title":"Índices, planos e vistas","min":18,"full":50,"value":3,"deps":["bd1"],"topics":["Índices compostos e ordem das colunas","Planos de execução com EXPLAIN","Vistas e vistas materializadas"],"outcomes":["Justificar um índice para um padrão de consultas e identificar o custo na escrita.","Explicar como verificarias o seu uso e como se atualiza uma vista materializada."],"sources":[{"name":"Fichas","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=49335","type":"Pasta de fichas","location":"Pasta das fichas · fichas 9–10"},{"name":"PostgreSQL · introdução a índices","url":"https://www.postgresql.org/docs/current/indexes-intro.html","type":"Documento","location":null}],"stage":"Prática aplicada","activities":["Escolhe uma consulta das fichas 9–10 para identificar colunas de filtro e ordenação.","Propõe um índice composto e explica que alteração procurarias em EXPLAIN.","Compara vista e vista materializada e explica o custo de manter o índice."],"preparation":"Em PostgreSQL · introdução a índices, consulta a pesquisa por coluna. Exemplo: um índice em cliente_id pode ajudar consultas filtradas por cliente, mas deve ser mantido em cada escrita."},
+  {"id":"bd3","preparation":"No Projeto prático, consulta os requisitos do modelo. Exemplo: numa relação Cliente–Encomenda de um para muitos, a chave estrangeira fica na Encomenda.","subject":"bd","title":"Modelo de dados do projeto","min":16,"full":40,"value":3,"deps":["bd0"],"topics":["Cardinalidades, chaves e casos inválidos no modelo","Submissão do projeto e mínimos das componentes"],"outcomes":["Validar as relações do modelo com exemplos de dados válidos e inválidos.","Identificar a entrega ou componente que ainda falta confirmar."],"sources":[{"name":"Projeto prático","url":"https://moodle.estgv.ipv.pt/course/section.php?id=11123","type":"Secção","location":"Moodle · projeto prático"}],"stage":"Prática de projeto","activities":["Escolhe duas relações do modelo do projeto. Desenha cardinalidades e identifica chaves.","Escreve um registo válido e um inválido para cada relação.","Confere se a implementação rejeita as combinações inválidas previstas."]},
+  {"id":"bd4","subject":"bd","title":"Triggers, NoSQL e aplicações","min":16,"full":45,"value":2,"deps":["bd1","bd2"],"topics":["CHECK, triggers e validação na aplicação","Documentos embutidos e referências em NoSQL","Django e integridade na escrita"],"outcomes":["Escolher onde impor uma regra e indicar como a testarias.","Justificar uma modelação com base nas consultas e atualizações esperadas."],"sources":[{"name":"Exercícios Triggers, NoSQL e aplicações","type":"Prática original","location":"Enunciados incorporados abaixo","url":null},{"name":"Fichas","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=49335","type":"Pasta de fichas","location":"Fichas da disciplina"},{"name":"MongoDB · índice composto ESR","url":"https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/","type":"Documento","location":null}],"stage":"Conceitos e prática autónoma","activities":["Em BD4, decide se moradas devem ficar embutidas ou referenciadas.","Para uma regra das fichas, compara CHECK, trigger e validação em Django.","Define um teste que distingue uma regra de linha de uma que depende de outras linhas."],"prompt":["BD4 · A tua aplicação lista clientes com moradas e permite reutilizar moradas em vários registos. Quando guardavas a morada dentro do documento e quando usavas uma referência?"],"solution":["Embutir quando pequena, propriedade exclusiva e lida em conjunto. Referenciar quando partilhada, numerosa ou gerida de forma independente. Identificar a fonte de verdade."],"preparation":"Nas Fichas, revê restrições e triggers e usa a documentação MongoDB para o exemplo de índices. Exemplo: um CHECK impede total negativo na própria linha. Uma regra que depende de outras linhas precisa de outro mecanismo."},
+  {"id":"sd1","recovery":"Simula a receção 8, 10, 9, 10 a partir de 8. Distingue numa tabela pacote recebido, informação guardada e sequência entregue.","subject":"sd","title":"TCP, UDP e ordenação","min":18,"full":45,"value":3,"deps":["sd0"],"topics":["Fluxos TCP e datagramas UDP","Fronteiras de mensagens e serialização","Timeout, perda, ordem e duplicação"],"outcomes":["Descrever o que cada transporte garante e o que a aplicação tem de acrescentar.","Traçar a entrega de mensagens que chegam fora de ordem."],"sources":[{"name":"Exercícios TCP, UDP e ordenação","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"Sprint E1-UDP02","url":"https://github.com/cunhaestgv/SD-2026-2027/issues/2","type":"Enunciado","location":"GitHub · E1-UDP02"},{"name":"Sprint E1-TCP01","url":"https://github.com/cunhaestgv/SD-2026-2027/issues/11","type":"Enunciado","location":"GitHub · E1-TCP01"}],"stage":"Fundamentos e prática guiada","activities":["Para a sequência SD2 escreve colunas recebido, retido e entregue.","Compara UDP02 e TCP01 para identificar onde a aplicação trata ordem e fronteiras.","Altera a ordem das duas últimas mensagens e refaz o traço sozinho."],"prompt":["SD2 · Esperava-se a mensagem 5. Chegaram 5, 7, 6, 7. Preenche as colunas recebido, retido e entregue."],"solution":["Entrega 5. Retém 7. Ao chegar 6, entrega 6 e depois 7. Descarta a última cópia de 7."],"preparation":"Nos sprints E1-UDP02 e E1-TCP01, compara as propriedades dos transportes. Exemplo: se esperas 4 e chega 5, reténs 5. Ao chegar 4, entregas 4 e 5 por ordem."},
+  {"id":"sd2","subject":"sd","title":"Pub/sub, falhas e consistência","min":18,"full":50,"value":3,"deps":["sd1"],"topics":["Publish/subscribe e recuperação de eventos","Partições, réplicas e quórum","Consistência e disponibilidade"],"outcomes":["Explicar como um consumidor deteta e recupera um registo em falta.","Prever em que lado de uma partição uma maioria pode confirmar uma escrita."],"sources":[{"name":"Exercícios Pub/sub, falhas e consistência","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"Sprint E1-COMINDIR02","url":"https://github.com/cunhaestgv/SD-2026-2027/issues/15","type":"Enunciado","location":"GitHub · E1-COMINDIR02"},{"name":"CAP e RAFT","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=54923","type":"Documento","location":"Moodle · CAP e Raft"}],"stage":"Prática aplicada","activities":["No COMINDIR02 identifica produtor, consumidor e como se recupera um registo em falta.","Resolve SD3 para uma partição 2+1; marca onde se confirma a escrita.","Distingue recuperar entrega de eleger líder usando CAP e RAFT como referência."],"prompt":["SD3 · Numa partição 2+1, indica onde é possível confirmar por maioria. Se o cliente repete o pedido após timeout, como evitar aplicá-lo duas vezes?"],"solution":["O lado com dois atinge maioria. Usa o mesmo identificador de operação e guarda o resultado, ou usa uma operação idempotente."],"preparation":"Usa CAP e RAFT para rever maioria e o sprint E1-COMINDIR02 para recuperação. Exemplo: numa divisão 2+1, apenas o lado com dois nós atinge maioria num grupo de três."},
+  {"id":"sd3","preparation":"Abre o Épico 2 – Trabalho Prático e lê o fluxo de escrita. Exemplo: receber os dados no líder e obter a confirmação de réplica são estados distintos. Marca qual satisfaz a regra de confirmação do enunciado.","subject":"sd","title":"Trabalho de grupo e admissão","min":16,"full":45,"value":3,"deps":["sd0"],"topics":["Regime de avaliação e admissão ao exame","Notas, entregas e dependências entre sprints","Replicação e recuperação no Épico 2"],"outcomes":["Identificar o requisito de admissão e o primeiro sprint que bloqueia o trabalho.","Explicar como um bloco é escrito, confirmado e recuperado."],"sources":[{"name":"Programa e regras de avaliação","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=49702","type":"Documento","location":"FUC · regras"},{"name":"Planeamento no GitHub Projects","url":"https://github.com/users/cunhaestgv/projects/4","type":"Quadro de projeto","location":"GitHub Projects · sprints"},{"name":"Épico 2- Trabalho Prático","url":"https://github.com/cunhaestgv/SD-2026-2027/issues/19","type":"Enunciado","location":"GitHub · Épico 2"}],"stage":"Prática de projeto","activities":["No Épico 2, identifica o estado de um bloco da escrita até à confirmação.","Consulta os sprints no Projects. Localiza a primeira dependência em falta no trabalho.","Explica em palavras tuas o caminho de recuperação e a diferença entre validação e defesa."]},
+  {"id":"sd4","subject":"sd","title":"Coordenação, dados e recuperação","min":18,"full":45,"value":2,"deps":["sd1","sd2"],"topics":["Consenso, 2PC e Sagas","Catálogo, manifesto e recuperação","Particionamento e replicação"],"outcomes":["Distinguir consenso de coordenação de uma transação e prever onde 2PC pode bloquear.","Descrever o que o catálogo permite recuperar se uma réplica falhar."],"sources":[{"name":"Programa e regras de avaliação","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=49702","type":"Documento","location":"FUC · matéria, p. 4"},{"name":"Sprint E2-04 - Manutenção da Replicação, Manifesto e Recuperação","url":"https://github.com/cunhaestgv/SD-2026-2027/issues/23","type":"Enunciado","location":"GitHub · manutenção e recuperação"}],"stage":"Conceitos e prática autónoma","activities":["Na FUC, p. 4, separa consenso, 2PC e Sagas pelos objetivos de cada mecanismo.","No sprint 23, simula perda de uma réplica e identifica a informação mantida no catálogo e no manifesto.","Traça uma falha de coordenação e explica em que passo o protocolo pode bloquear."],"preparation":"Começa pela matéria da p. 4 de Programa e regras de avaliação e pelo Sprint E2-04. Exemplo: se todos votaram sim, uma falha do coordenador de 2PC antes de comunicar a decisão pode deixar participantes à espera."},
+  {"id":"ar0","subject":"ar","title":"Transição de Associate para Architect","min":14,"full":35,"value":3,"deps":[],"topics":["Domínios de Architect","Campos e tipos JSON","Validação, campos ausentes e revisão humana"],"outcomes":["Definir um resultado estruturado com três campos e tratar campos ausentes.","Distinguir o que validar em código do que requer uma decisão humana."],"sources":[{"name":"Claude Certified Architect – Foundations Exam Guide","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf#page=3","type":"Guia oficial","location":"§ 4 · cinco domínios da certificação."}],"stage":"Diagnóstico e fundamentos","activities":["Lê os cinco domínios do § 4 e escolhe um caso de extração.","Escreve três campos JSON com tipos e uma saída com informação em falta.","Indica o que se valida em código e que situação requer revisão humana."],"preparation":"No guia Architect, lê primeiro o § 4. Exemplo: numa extração de data, devolve um valor de data ou null. Verifica o formato em código e encaminha contradições para revisão."},
+  {"id":"ar1","subject":"ar","title":"Orquestração, API e fronteiras de ação","min":18,"full":45,"value":3,"deps":["ar0"],"topics":["Ciclo de chamadas a ferramentas","Estado da API e passagem de contexto","Erros transitórios, permissões e conclusão"],"outcomes":["Descrever o ciclo desde o pedido até à resposta final.","Distinguir quando repetir uma chamada, parar ou transferir a tarefa."],"sources":[{"name":"Claude Certified Architect – Foundations Exam Guide","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf#page=5","type":"Guia oficial","location":"Guia Architect · objetivos, § 6"},{"name":"Claude Platform 101","url":"https://anthropic.skilljar.com/claude-platform-101","type":"Curso","location":null}],"stage":"Conceitos e prática guiada","activities":["No § 6, objetivo 1.1, identifica as transições do ciclo de ferramenta.","Desenha uma chamada com erro transitório e outra com falta de permissão.","Explica de memória quando repetir, terminar ou entregar a decisão."],"preparation":"No guia Architect, lê o § 6, objetivo 1.1, e consulta a Claude Platform 101. Exemplo: se o modelo solicita uma ferramenta, a aplicação executa a chamada e devolve o resultado antes de pedir a resposta final."},
+  {"id":"ar2","subject":"ar","title":"Ferramentas MCP e resultados estruturados","min":19,"full":45,"value":3,"deps":["ar0","ar1"],"topics":["Recursos e ferramentas MCP","Contratos de entrada e saída","Validação, correção de formato e erros de origem"],"outcomes":["Desenhar um contrato para uma ferramenta e distinguir os seus usos.","Decidir o que fazer perante formato inválido ou informação em falta."],"sources":[{"name":"Claude Certified Architect – Foundations Exam Guide","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf#page=5","type":"Guia oficial","location":"Guia Architect · domínios 2 e 4"},{"name":"Academy · preparação oficial","url":"https://anthropic-partners.skilljar.com/page/claude-certification-exam-prep-courses","type":"Curso","location":null}],"stage":"Prática aplicada","activities":["Compara ferramenta e recurso MCP pelos domínios 2 e 4.","Escreve entrada e saída para dois campos e define uma saída válida e uma inválida.","Descreve separadamente a reação a dado ausente, formato inválido e fonte conflituosa."],"preparation":"Nos domínios 2 e 4 do guia Architect, compara os papéis de MCP. Exemplo: um catálogo para consulta funciona como recurso e atualizar um registo exige uma ferramenta com validação."},
+  {"id":"ar3","subject":"ar","title":"Claude Code, contexto e fiabilidade","min":17,"full":45,"value":3,"deps":["ar1"],"topics":["Instruções de projeto e regras por caminho","Skills e hooks no Claude Code","Proveniência e revisão humana entre etapas"],"outcomes":["Selecionar o mecanismo adequado ao alcance de cada regra.","Manter a fonte de uma afirmação e saber quando escalar uma conclusão incerta."],"sources":[{"name":"Claude Certified Architect – Foundations Exam Guide","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf#page=5","type":"Guia oficial","location":"Guia Architect · objetivos"},{"name":"Claude Code in Action","url":"https://anthropic.skilljar.com/claude-code-in-action","type":"Curso","location":null}],"stage":"Prática aplicada","activities":["Lê os objetivos de Claude Code e fiabilidade. Classifica regras de projeto, skills e hooks.","Num fluxo de revisão, escolhe o mecanismo para cada regra e preserva a fonte após resumo.","Explica o ponto de escalamento para revisão humana e o motivo."],"preparation":"No Claude Code in Action, revê instruções e validação. Exemplo: uma regra de projeto orienta o agente, enquanto um hook de verificação executa um controlo num ponto do fluxo."},
+  {"id":"ar4","subject":"ar","title":"Cenários oficiais e análise de erros","min":18,"full":45,"value":2,"deps":["ar2","ar3"],"topics":["Exemplos de cenário do guia Architect","Restrições, alternativas e critérios de decisão"],"outcomes":["Justificar uma escolha de arquitetura pelas restrições do cenário.","Explicar que alteração às restrições mudaria a decisão."],"sources":[{"name":"Claude Certified Architect – Foundations Exam Guide","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf","type":"Guia oficial","location":"Guia Architect · exercícios e questões de exemplo"}],"stage":"Simulação","activities":["No § 9, resolve dois exemplos oficiais com tempo e sem abrir as soluções.","Compara cada decisão com o racional do guia. Anota o critério que separava as alternativas.","Volta ao cenário em que falhaste e altera uma restrição. Justifica a nova decisão."]},
+  {"id":"am-sign","recovery":"Faz −7+3−(−2) numa reta. A seguir, sem a reta, calcula −4−(−9)−6 e justifica cada mudança de sinal.","subject":"am","title":"Sinais e operações com inteiros","min":8,"full":26,"value":3,"deps":["am0"],"stage":"Fundamentos","activities":["Marca −7, −2 e 3 na reta numérica e explica a ordem.","Calcula −7+2, −7−(−2), (−3)·(−4) e 12÷(−3).","Confere pelo sentido na reta e pela regra dos sinais."],"topics":["Sinais e operações com inteiros"],"outcomes":["Explicar a regra dos sinais sem recorrer a memorização isolada."],"sources":[{"name":"SIACUA · Matemática do Ensino Básico","url":"https://siacua2.web.ua.pt/siacua/courses/matbas?uc=Matem%C3%A1tica%20B%C3%A1sico","type":"Módulo","location":"Consulta o módulo indicado na sequência da sessão."}],"solution":["-5; -5; 12; -4, respetivamente."],"preparation":"No SIACUA, Números e Operações, revê a reta numérica e os sinais. Exemplo: −3−(−2)=−3+2=−1, porque tirar −2 equivale a avançar duas unidades."},
+  {"id":"am-power","recovery":"Escreve 2⁻³ como fração. Simplifica √50 e usa o quadrado do resultado para verificar a simplificação.","subject":"am","title":"Potências, raízes e simplificação","min":8,"full":40,"value":3,"deps":["am1"],"stage":"Fundamentos","activities":["Separa expoente negativo de base negativa com 2⁻³ e (−2)³.","Simplifica √18, √50 e x³·x⁻¹, com a condição sobre x.","Volta a escrever a regra com um exemplo novo."],"topics":["Potências, raízes e simplificação"],"outcomes":["Manipular potências e raízes antes de as usar em domínios e limites."],"sources":[{"name":"SIACUA · Matemática do Ensino Básico","url":"https://siacua2.web.ua.pt/siacua/courses/matbas?uc=Matem%C3%A1tica%20B%C3%A1sico","type":"Módulo","location":"Consulta o módulo indicado na sequência da sessão."}],"solution":["1/8; −8; 3√2; 5√2; x², com x≠0."],"preparation":"No SIACUA, Números e Operações, consulta as propriedades das potências e raízes. Exemplo: 3⁻²=1/9 e √12=√(4·3)=2√3."},
+  {"id":"am-factor","recovery":"Fatora x²−9, regista a restrição de (x²−9)/(x−3) antes de simplificar e compara o domínio das duas expressões.","subject":"am","title":"Fatorização e frações algébricas","min":8,"full":45,"value":3,"deps":["am-power"],"stage":"Fundamentos e prática guiada","activities":["Fatoriza x²−9 e x²−5x+6. Confere multiplicando de novo.","Simplifica (x²−9)/(x−3) e determina onde a expressão original está definida.","Resolve (x−2)(x−3) < 0 com pontos críticos e um teste de sinal."],"topics":["Fatorização e frações algébricas"],"outcomes":["Fatorizar e simplificar sem apagar restrições de domínio."],"sources":[{"name":"Caderno de exercícios","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43403","type":"Documento","location":"Material de apoio · ver capítulo indicado na atividade."}],"solution":["(x−3)(x+3); (x−2)(x−3); x+3, x≠3; 2<x<3."],"preparation":"No caderno, consulta o Capítulo I. Exemplo: (x²−4)/(x−2)=(x−2)(x+2)/(x−2)=x+2 com x≠2. Regista a restrição antes de cancelar."},
+  {"id":"am-graphs","recovery":"Marca as interseções de y=x−1 e y=x²−1 e escolhe um ponto entre elas para verificar qual curva fica acima.","subject":"am","title":"Funções, gráficos e funções por ramos","min":8,"full":45,"value":3,"deps":["am-factor"],"stage":"Conceito novo","activities":["Esboça y=x²−1 e y=x. Identifica zeros e declive da reta.","Encontra as interseções e assinala a curva superior entre elas.","Desenha uma função por ramos com valores diferentes à esquerda e à direita de zero."],"topics":["Funções, gráficos e funções por ramos"],"outcomes":["Usar um gráfico para interpretar interseções, sinal e limites."],"sources":[{"name":"Caderno de exercícios","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43403","type":"Documento","location":"Material de apoio · ver capítulo indicado na atividade."},{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G1.1–G1.2 · p. 1."}],"solution":["Interseções em x=(1±√5)/2; a reta fica acima entre as interseções."],"preparation":"No caderno, consulta o Capítulo I. Exemplo: y=x²−4 corta o eixo em −2 e 2, tem vértice (0,−4) e abre para cima."},
+  {"id":"am-der","recovery":"Distingue as duas funções em ln(1+x²). Escreve as suas derivadas separadamente e combina-as pela regra da cadeia.","subject":"am","title":"Derivadas, produto e regra da cadeia","min":8,"full":50,"value":3,"deps":["am3"],"stage":"Exemplos e prática autónoma","activities":["Em AM4 separa a função interior x² da exponencial exterior.","Deriva e^(x²), x ln(x) e (2x−1)³. Indica o domínio da expressão logarítmica.","Faz um exercício do Capítulo I do caderno e explica como verificaste a regra."],"topics":["Derivadas, produto e regra da cadeia"],"outcomes":["Identificar a regra que cada expressão exige."],"sources":[{"name":"Exercícios Derivadas, produto e regra da cadeia","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"Caderno de exercícios","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43403","type":"Documento","location":"Material de apoio · ver capítulo indicado na atividade."}],"solution":["2x e^(x²); ln(x)+1 para x>0; 6(2x−1)².","Interior x², exterior exponencial. Resultados: 2xe^(x²), ln(x)+1 para x>0 e 6(2x−1)²."],"prompt":["AM4 · Identifica as funções interior e exterior em e^(x²) e deriva. Repete com x ln(x) e (2x−1)³."],"preparation":"No caderno, consulta o Capítulo I. Exemplo: em sen(x²) a derivada exterior é cos(x²) e a interior é 2x, pelo que o resultado é 2x cos(x²)."},
+  {"id":"am-integral","subject":"am","title":"Integral definido e integrais impróprios","min":8,"full":45,"value":3,"deps":["am4"],"stage":"Prática guiada","activities":["No módulo Integração revê integrabilidade e Teorema Fundamental.","Escreve o integral impróprio de G2.3 do recurso 2025/26 como um limite.","Verifica em que casos uma primitiva não basta para concluir convergência."],"topics":["Integral definido e integrais impróprios"],"outcomes":["Montar o limite adequado antes de calcular o integral."],"sources":[{"name":"Integração de funções de uma variável","url":"https://siacua2.web.ua.pt/siacua/courses/integracao?uc=C%C3%A1lculo%20I%20-%20C","type":"Módulo","location":"Técnicas de integração · substituição."},{"name":"Exame de recurso 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43435","type":"Documento","location":"G2.3 · p. 1."}],"preparation":"Em Integração de funções de uma variável, no SIACUA, revê o Teorema Fundamental e o caso impróprio. Exemplo: em [1,∞[, ∫₁ᴿ x⁻² dx=1−1/R tende para 1."},
+  {"id":"am-sep","subject":"am","title":"EDO separável e condição inicial","min":8,"full":40,"value":3,"deps":["am4"],"stage":"Conceito novo e prática guiada","activities":["No SIACUA identifica forma separável e solução constante.","Resolve y′=2xy com y(0)=1, isolando variáveis e integrando.","Verifica a condição inicial e a derivada. Em seguida explica por que não se pode dividir por y sem verificar y=0."],"topics":["EDO separável e condição inicial"],"outcomes":["Resolver e verificar uma EDO separável."],"sources":[{"name":"Equações diferenciais ordinárias","url":"https://siacua2.web.ua.pt/siacua/courses/edos?uc=C%C3%A1lculo%20I%20-%20C","type":"Módulo","location":"Módulo EDO de primeira ordem."}],"solution":["y=e^(x²). y=0 é solução da equação sem a condição inicial dada."],"preparation":"Em Equações diferenciais ordinárias no SIACUA, procura separação de variáveis. Exemplo: y′=y dá dy/y=dx quando y≠0, logo y=Ceˣ. Verifica y=0 à parte."},
+  {"id":"am-char","subject":"am","title":"EDO linear e equação característica","min":8,"full":45,"value":3,"deps":["am6"],"stage":"Questões de avaliação","activities":["No SIACUA revê EDO de ordem superior. Escreve a característica para y″−3y′+2y=0.","Resolve G5 da normal 2025/26. Distingue os casos de raízes distintas e repetidas.","Verifica o primeiro termo da solução substituindo na equação."],"topics":["EDO linear e equação característica"],"outcomes":["Passar do tipo de raiz à forma da solução."],"sources":[{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G5 · p. 2."},{"name":"Equações diferenciais ordinárias","url":"https://siacua2.web.ua.pt/siacua/courses/edos?uc=C%C3%A1lculo%20I%20-%20C","type":"Módulo","location":"Módulo EDO de primeira ordem."}],"solution":["Exemplo: r²−3r+2=(r−1)(r−2); y=C₁e^x+C₂e^(2x)."],"preparation":"Em Equações diferenciais ordinárias no SIACUA, consulta ordem superior. Exemplo: y″−y=0 dá r²−1=0, raízes ±1 e solução Aeˣ+Be⁻ˣ."},
+  {"id":"am-series","subject":"am","title":"Séries numéricas e escolha de critérios","min":8,"full":45,"value":3,"deps":["am3"],"stage":"Conceito novo","activities":["Distingue termo geral, soma parcial e convergência. Revê harmónica e geométrica no Cap. IV.","Faz G6.1–G6.2 da normal 2025/26 escrevendo a hipótese do critério usado.","Em AM6, compara a harmónica com a alternada e justifica a convergência condicional."],"topics":["Séries numéricas e escolha de critérios"],"outcomes":["Justificar por que um critério se aplica e qual é a conclusão."],"sources":[{"name":"Caderno de exercícios","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43403","type":"Documento","location":"Capítulo IV · séries numéricas."},{"name":"Exame normal 2025/26","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43434","type":"Documento","location":"G6 · p. 2."}],"solution":["∑(−1)^n/n converge condicionalmente; a correspondente série de valores absolutos diverge."],"preparation":"No Capítulo IV do caderno, revê somas parciais e a série geométrica. Exemplo: com primeiro termo 1 e razão 1/2, a soma parcial de n termos é 2(1−2⁻ⁿ), que tende para 2."},
+  {"id":"am-sim1","subject":"am","title":"Prova cronometrada · funções e integrais","min":8,"full":55,"value":3,"deps":["am5","am-integral"],"stage":"Simulação parcial","activities":["Resolve G1 da normal 2024/25 com tempo e consulta limitada ao formulário autorizado.","Resolve G2–G3. Mostra o raciocínio e assinala pontos onde só conseguiste iniciar.","Reabre notas ou exemplos e classifica os erros por álgebra, método ou execução."],"topics":["Prova cronometrada · funções e integrais"],"outcomes":["Fazer uma simulação parcial sem contar passos por justificar como dominados."],"sources":[{"name":"Exame normal 2024/25","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43429","type":"Documento","location":"G1–G3 · pp. 1–2."}]},
+  {"id":"am-sim2","subject":"am","title":"Prova cronometrada · EDO e séries","min":8,"full":55,"value":3,"deps":["am-char","am7"],"stage":"Simulação parcial","activities":["Resolve G4–G5 da normal 2024/25 sem consultar o método.","Resolve G6–G7 e escreve as condições dos critérios usados.","Compara com a preparação da normal 2025/26 e refaz a primeira justificação que faltou."],"topics":["Prova cronometrada · EDO e séries"],"outcomes":["Escolher a técnica de EDO e de séries sem pistas de ordem."],"sources":[{"name":"Exame normal 2024/25","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=43429","type":"Documento","location":"G4–G7 · p. 2."}]},
+  {"id":"si-risk","subject":"si","title":"Risco e resposta a incidentes","min":8,"full":40,"value":3,"deps":["si1"],"stage":"Prática autónoma","activities":["Classifica leitura indevida, alteração e indisponibilidade pelo objetivo protegido.","Propõe um controlo preventivo e uma forma de verificar o efeito para cada caso.","Em SI1 justifica em voz alta o controlo mais adequado para o incidente."],"topics":["Risco e resposta a incidentes"],"outcomes":["Justificar controlos a partir de risco e impacto."],"sources":[{"name":"Criptografia e gestão de chaves","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=50061","type":"Documento","location":"Moodle · criptografia e chaves"}]},
+  {"id":"si-final","subject":"si","title":"Cenários de segurança e revisão final","min":8,"full":45,"value":3,"deps":["si2"],"stage":"Preparação final","activities":["Resolve SI2 sem consulta e explica cada chave.","Resolve SI3 num novo desenho, com uma rede de convidados e uma de administração.","Justifica um teste de aceitação e corrige o erro que mudou o resultado."],"topics":["Cenários de segurança e revisão final"],"outcomes":["Aplicar conceitos das aulas sem extrapolar um formato de prova não confirmado."],"sources":[{"name":"Exercícios Cenários de segurança e revisão final","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"VPN – Apresentação","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=55364","type":"Documento","location":"Moodle · VPN"},{"name":"RADIUS — Apresentação","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=52750","type":"Documento","location":"Moodle · RADIUS"},{"name":"Firewall e IPTables","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=56179","type":"Documento","location":"Moodle · firewalls"}],"prompt":["SI2–SI3 · Indica as chaves para cifrar e assinar. Depois representa administração, convidados e serviço interno, com um teste de aceitação por perfil."],"solution":["Cifra para a pública do destinatário e assina com a privada do autor. Convidados não devem chegar à administração. Testa cada perfil com uma ação permitida e outra bloqueada."]},
+  {"id":"rc-design","subject":"rc","title":"Projeto de rede e cenários de diagnóstico","min":8,"full":50,"value":3,"deps":["rc2","rc3"],"stage":"Preparação final","activities":["Resolve RC3 com 180 m e 24 postos. Escolhe meio, equipamento e segmento.","Em RC2 diagnostica um cliente que tem endereço correto, mas não chega por nome.","Justifica o primeiro teste e confirma se isolaria a causa em cada cenário."],"topics":["Projeto de rede e cenários de diagnóstico"],"outcomes":["Escolher um desenho e um teste antes de consultar as fichas."],"sources":[{"name":"Ficha Prática nº 6 - Atividade PROJETO DE CABLAGEM ESTRUTURADA","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=44997","type":"Pasta de fichas","location":"Pasta TP6 · enunciado e apresentação"},{"name":"TP6 Cablagem – entrega","url":"https://moodle.estgv.ipv.pt/mod/assign/view.php?id=57177","type":"Documento","location":"Entrega turnos 1–2"},{"name":"TP6 Cablagem – entrega outros turnos","url":"https://moodle.estgv.ipv.pt/mod/assign/view.php?id=57178","type":"Documento","location":"Entrega turnos 3–4"}]},
+  {"id":"bd-query","subject":"bd","title":"Consultas SQL sem modelo à vista","min":8,"full":45,"value":3,"deps":["bd1"],"stage":"Prática autónoma","activities":["Monta um conjunto de dois clientes e três encomendas para prever os resultados.","Escreve BD2 sem consulta e altera a consulta para somar o total pago.","Testa o cliente sem encomendas e compara COUNT(*) com COUNT de uma coluna da direita."],"topics":["Consultas SQL sem modelo à vista"],"outcomes":["Escrever e validar uma consulta para casos com e sem correspondências."],"sources":[{"name":"Exercícios Consultas SQL sem modelo à vista","type":"Prática original","location":"Enunciado incorporado abaixo","url":null},{"name":"Fichas","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=49335","type":"Pasta de fichas","location":"Pasta das fichas"}],"prompt":["BD2 · Com Cliente(id,nome) e Encomenda(id,cliente_id,total,estado), conta encomendas pagas para todos os clientes. Altera para obter o total pago. Cria um cliente sem encomendas e outro com uma encomenda pendente."],"solution":["Põe estado='paga' no ON do LEFT JOIN. COUNT(e.id) devolve zero quando não há correspondências. Para o total usa COALESCE(SUM(e.total),0) e agrupa pelo cliente."]},
+  {"id":"bd-final","subject":"bd","title":"Integridade, índices e modelação em cenário","min":8,"full":45,"value":3,"deps":["bd2","bd4"],"stage":"Preparação final","activities":["Escolhe uma consulta das fichas 9–10 e justifica um índice.","Faz BD4 e explica a consistência das atualizações na opção escolhida.","Distingue restrição, trigger e validação na aplicação com um caso inválido."],"topics":["Integridade, índices e modelação em cenário"],"outcomes":["Defender decisões sobre desempenho e integridade."],"sources":[{"name":"Fichas","url":"https://moodle.estgv.ipv.pt/mod/folder/view.php?id=49335","type":"Pasta de fichas","location":"Pasta das fichas · fichas 9–10"},{"name":"PostgreSQL · introdução a índices","url":"https://www.postgresql.org/docs/current/indexes-intro.html","type":"Documento","location":null}]},
+  {"id":"sd-coord","subject":"sd","title":"Ordem lógica, eleição e Raft","min":8,"full":50,"value":3,"deps":["sd2"],"stage":"Conceito novo e exemplos","activities":["Ordena três eventos locais e uma mensagem entre processos.","Desenha uma eleição com três nós e calcula a maioria após perder um.","Usa CAP e RAFT para distinguir quórum, replicação e eleição."],"topics":["Ordem lógica, eleição e Raft"],"outcomes":["Explicar por que ordem lógica e liderança resolvem problemas distintos."],"sources":[{"name":"CAP e RAFT","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=54923","type":"Documento","location":"Moodle · CAP e Raft"}],"preparation":"Lê CAP e RAFT para enquadrar coordenação. Exemplo de relógio lógico: se recebo uma mensagem com contador 5 quando o meu é 2, atualizo para max(2,5)+1=6."},
+  {"id":"sd-final","subject":"sd","title":"Falhas, replicação e compromissos","min":8,"full":45,"value":3,"deps":["sd-coord","sd4"],"stage":"Preparação final","activities":["Traça um cliente que repete a escrita após timeout. Decide como evitar efeitos duplicados.","Simula partição 2+1 com duas operações e identifica as garantias preservadas.","No sprint 23, descreve a recuperação de um bloco e limitações do catálogo."],"topics":["Falhas, replicação e compromissos"],"outcomes":["Justificar as garantias de uma decisão distribuída perante falhas."],"sources":[{"name":"Programa e regras de avaliação","url":"https://moodle.estgv.ipv.pt/mod/resource/view.php?id=49702","type":"Documento","location":"FUC · matéria, p. 4"},{"name":"Sprint E2-04 - Manutenção da Replicação, Manifesto e Recuperação","url":"https://github.com/cunhaestgv/SD-2026-2027/issues/23","type":"Enunciado","location":"GitHub · manutenção e recuperação"}]},
+  {"id":"ar-final","subject":"ar","title":"Simulação de escolhas de arquitetura","min":8,"full":45,"value":3,"deps":["ar4"],"stage":"Preparação final","activities":["Escolhe um exercício do § 8 e define o que fica em código e o que cabe ao modelo.","Resolve um cenário do § 9 sob tempo e justifica rejeitar uma alternativa.","Identifica um erro de contrato ou fiabilidade e volta a resolver a decisão."],"topics":["Simulação de escolhas de arquitetura"],"outcomes":["Tomar decisões justificadas em cenários do guia oficial."],"sources":[{"name":"Claude Certified Architect – Foundations Exam Guide","url":"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf","type":"Guia oficial","location":"Guia Architect · exercícios e questões de exemplo"}]}
+];
+const RETIRED_DATES = ["am-t1","am-t2","am-t3"];
+
+const LEGACY_KEY = "study-system-v1";
+const KEY = "study-planner:state:v1:"+ (typeof location==="undefined" ? "./" : new URL("./",location.href).pathname);
+const MIN_DAY = "2026-12-01";
+const WEEKDAY = 45;
+const WEEKEND = 120;
+const MIN_SESSION = 8;
+const UNIT = Object.fromEntries(sessions.map(s => [s.id,s]));
+const BY_SUBJECT = Object.fromEntries(Object.keys(SUBJECTS).map(key => [key,sessions.filter(s => s.subject === key)]));
+const MODE = {manual:"Escolha livre",study:"Aprendizagem", repair:"Consolidação", probe:"Nova tentativa", review:"Revisão espaçada", retest:"Preparação do recurso"};
+const OUTCOME = {apply:"Compreendi e consigo aplicar", partial:"Compreendi parcialmente", hard:"Continuo com dificuldades"};
+const EXAM_STATUS = {pending:"Por registar", passed:"Aprovado", failed:"Reprovado", absent:"Não realizado"};
+
+// Motor sem dependência do DOM, de relógio global ou da persistência.
+function fresh() {
+  return {version:1, history:[], results:{}, retake:{}, conditions:{}, preferences:{weekdays:WEEKDAY,weekends:WEEKEND}, budget:null, ended:"", active:null};
+}
+function dayNumber(day) {
+  return Date.parse(day + "T00:00:00Z") / 86400000;
+}
+function after(day, delta) {
+  return new Date((dayNumber(day) + delta) * 86400000).toISOString().slice(0,10);
+}
+function days(from, to) { return dayNumber(to) - dayNumber(from); }
+const lisbon = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Lisbon",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function context(time = Date.now()) {
+  const part = Object.fromEntries(lisbon.formatToParts(time).map(({type,value}) => [type,value]));
+  return {day:part.year+"-"+part.month+"-"+part.day, minute:Number(part.hour)*60+Number(part.minute)};
+}
+function minuteOf(text) {
+  const [hours,minutes] = text.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+function passedTime(exam, today) {
+  const left = days(today.day, exam.day);
+  return left < 0 || (left === 0 && exam.time && today.minute >= minuteOf(exam.time));
+}
+function isActive(state, exam) {
+  return exam.kind !== "retake" || state.results[exam.parent]?.status === "failed" || state.retake?.[exam.id] === true || Boolean(state.results[exam.id]);
+}
+function nextExam(state, subject, today) {
+  const exams = DATES.filter(e => e.subject === subject && isActive(state,e) &&
+    !state.results[e.id] && !passedTime(e,today));
+  return exams[0];
+}
+function ordinaryBudget(state,day) {
+  const weekday = new Date(day+"T12:00:00Z").getUTCDay();
+  return weekday === 0 || weekday === 6 ? state.preferences.weekends : state.preferences.weekdays;
+}
+function urgentWindow(state, today) {
+  const exam = DATES[0];
+  return today.day >= MIN_DAY && today.day < exam.day && !state.results[exam.id];
+}
+function budgetFor(state, today) {
+  return state.budget?.day === today.day ? state.budget.minutes :
+    urgentWindow(state,today) ? 60 : ordinaryBudget(state,today.day);
+}
+function elapsedToday(state, day) {
+  return state.history.filter(h => h.day === day).reduce((sum,h) => sum + h.minutes,0);
+}
+function remainingToday(state,today) {
+  return Math.max(0,budgetFor(state,today) - elapsedToday(state,today.day));
+}
+function summarize(state) {
+  const units = Object.create(null);
+  const subjects = Object.create(null);
+  for (const h of state.history) {
+    (units[h.unit] ??= []).push(h);
+    (subjects[UNIT[h.unit].subject] ??= []).push(h);
+  }
+  return {units,subjects};
+}
+function learning(history) { return (history || []).filter(h => h.mode !== "retest"); }
+function lastAttempt(history) { return learning(history).at(-1); }
+function activityMinutes(unit) {
+  const length=unit.activities.length, base=Math.floor(unit.full/length);
+  return unit.activities.map((_,i)=>base+(i<unit.full%length?1:0));
+}
+function covered(unit,entries) {
+  let total=0;
+  for (const h of learning(entries)) {
+    if (h.count!==undefined) {
+      if (h.offset<=total) total=Math.max(total,h.offset+h.count);
+    } else if (unit.subject==="ao" && h.mode==="study") total+=Math.floor(h.planned/15);
+    else if (h.outcome==="apply" || unit.diagnostic) total=unit.activities.length;
+  }
+  return Math.min(total,unit.activities.length);
+}
+function verifiedByDiagnostic(unit,index) {
+  const diagnostic=BY_SUBJECT[unit.subject].find(item=>Object.hasOwn(item.verifies||{},unit.id));
+  const evidence=diagnostic && index.units[diagnostic.id]?.findLast(h=>h.verified!==undefined);
+  return !lastAttempt(index.units[unit.id]) && Boolean(evidence?.verified.includes(unit.id));
+}
+function failedRepairs(history) {
+  const attempts=learning(history);
+  return attempts.slice(attempts.findLastIndex(h=>h.outcome==="apply")+1).filter(h=>h.mode==="repair").length;
+}
+function dependency(stateIndex,id) {
+  const unit=UNIT[id], history=stateIndex.units[id];
+  const done=covered(unit,history)===unit.activities.length;
+  const open=verifiedByDiagnostic(unit,stateIndex) || (done && (Boolean(unit.diagnostic) || lastAttempt(history)?.outcome==="apply"));
+  return {open,scaffold:!open && failedRepairs(history)>=2};
+}
+function availableMode(unit, entries, today) {
+  const history = learning(entries);
+  const last = history.at(-1);
+  if (!last) return "study";
+  const age = days(last.day,today.day);
+  if (last.outcome !== "apply") {
+    const repairs=failedRepairs(history);
+    if (repairs === 0 && unit.subject === "ao") return "repair";
+    return age >= (repairs === 0 ? 1 : repairs === 1 ? 2 : 7) ? "repair" : null;
+  }
+  if (covered(unit,history) < unit.activities.length) return "study";
+  if (unit.diagnostic || unit.subject==="ao") return null;
+  const n = history.filter(h=>h.mode==="review" && h.outcome==="apply").length;
+  return n < 2 && age >= (n ? 6 : 2) ? "review" : null;
+}
+function unitWork(unit,index,today,exam,includeReviews=true) {
+  if (verifiedByDiagnostic(unit,index)) return 0;
+  const history=learning(index.units[unit.id]);
+  const last=history.at(-1), age=last?days(last.day,today.day):0;
+  const remaining=activityMinutes(unit).slice(covered(unit,history)).reduce((sum,time)=>sum+time,0);
+  const repair=last && last.outcome!=="apply" ? 20 : 0;
+  if (!includeReviews || unit.diagnostic || unit.subject==="ao") return remaining+repair;
+  const reviews=history.filter(h=>h.mode==="review" && h.outcome==="apply").length;
+  const daysLeft=days(today.day,exam.day);
+  const first=remaining || repair ? (reviews?6:2) : Math.max(0,(reviews?6:2)-age);
+  const forecast=(reviews<2 && daysLeft>=first?12:0)+(reviews===0 && daysLeft>=first+6?12:0);
+  return remaining+repair+forecast;
+}
+function workload(state,today,index=summarize(state)) {
+  const perSubject = {};
+  const buckets = {}, core = {};
+  for (const key of Object.keys(SUBJECTS)) {
+    const exam = nextExam(state,key,today);
+    if (!exam || (key === "ao" && !urgentWindow(state,today))) continue;
+    const units = BY_SUBJECT[key];
+    const due=exam.day;
+    perSubject[key]=units.reduce((sum,u)=>sum+unitWork(u,index,today,exam),0);
+    buckets[due]=(buckets[due]||0)+perSubject[key];
+    core[due]=(core[due]||0)+units.reduce((sum,u)=>sum+unitWork(u,index,today,exam,false),0);
+    if (exam.kind === "retake" && !(index.subjects[key] || []).some(h => h.mode === "retest" && h.exam === exam.id)) {
+      buckets[exam.day] = (buckets[exam.day] || 0) + 22;
+      perSubject[key] += 22;
+      core[exam.day] += 22;
+    }
+  }
+  let needed = 0;
+  let capacity = 0;
+  let day = today.day;
+  let urgentRemaining = perSubject.ao || 0;
+  let worst = null, coreNeeded=0, coreShort=false;
+  for (const due of Object.keys(buckets).sort()) {
+    // Conservador: capacidade do dia da prova só se for o próprio dia, antes da hora.
+    while (day < due || (day === due && day === today.day)) {
+      const todayCapacity = state.ended === day ? 0 : remainingToday(state,today);
+      if (urgentWindow(state,{day})) {
+        // A janela Associate está reservada. Disponibilidade não usada nela não
+        // conta como tempo de preparação das avaliações seguintes.
+        const usable = Math.min(urgentRemaining, day === today.day ? 15*Math.floor(todayCapacity/15) : 60);
+        capacity += usable;
+        urgentRemaining -= usable;
+      } else capacity += day === today.day ? todayCapacity : ordinaryBudget(state,day);
+      day = after(day,1);
+    }
+    needed += buckets[due];
+    coreNeeded += core[due];
+    coreShort ||= coreNeeded>capacity;
+    const short = Math.max(0,needed-capacity);
+    if (short && (!worst || short > worst.short)) worst = {short,due,needed,capacity};
+  }
+  return {perSubject,worst,coreShort};
+}
+function fit(unit,mode,available,pressured,entries) {
+  if (available < MIN_SESSION) return null;
+  if (mode !== "study") return {minutes:Math.min(available,mode==="repair"?20:mode==="retest"?22:12),offset:0,count:0};
+  const offset = covered(unit,entries);
+  const minutes = activityMinutes(unit);
+  let count=0,total=0;
+  while (offset+count < minutes.length && total+minutes[offset+count] <= available) {
+    total+=minutes[offset+count];count++;
+    if (pressured && total>=MIN_SESSION) {
+      const tail=minutes.slice(offset+count).reduce((sum,time)=>sum+time,0);
+      if (tail>=MIN_SESSION || total+tail>available) break;
+    }
+  }
+  return count ? {minutes:Math.max(total,MIN_SESSION),offset,count} : null;
+}
+function planned(unit,mode,slot,exam,reason) {
+  return {unit:unit.id,mode,...slot,exam:exam.id,reason,scaffold:false};
+}
+function recommend(state,today,available=remainingToday(state,today),extra=false) {
+  if (available < MIN_SESSION) return null;
+  const index = summarize(state);
+  if (urgentWindow(state,today)) {
+    for (const unit of BY_SUBJECT.ao) {
+      const requirements=unit.deps.map(id=>dependency(index,id));
+      if (!requirements.every(r=>r.open||r.scaffold)) continue;
+      const entries=index.units[unit.id];
+      const mode=availableMode(unit,entries,today);
+      if (mode!=="study" && mode!=="repair") continue;
+      const slot=fit(unit,mode,available,false,entries);
+      if (slot) return {...planned(unit,mode,slot,DATES[0],mode==="repair"?"Recupera o objetivo em falta antes de continuar.":"Preparação de Associate em dois blocos antes da certificação."),scaffold:requirements.some(r=>r.scaffold)};
+    }
+  }
+
+  const budget = workload(state,today,index);
+  const candidates = [];
+  const recent = state.history.at(-1);
+  const sameDay = state.history.filter(h => h.day === today.day);
+  const previous = recent ? UNIT[recent.unit].subject : "";
+  for (const [subject, config] of Object.entries(SUBJECTS)) {
+    if (subject === "ao") continue; // Estes dois blocos pertencem à janela urgente.
+    const exam = nextExam(state,subject,today);
+    if (!exam) continue;
+    const subjectHistory = index.subjects[subject] || [];
+    const idle = Math.max(0,days(subjectHistory.at(-1)?.day || MIN_DAY,today.day));
+    const turnsSince = recent ? state.history.length - 1 - state.history.findLastIndex(h => UNIT[h.unit].subject === subject) : 0;
+    const urgentSoon = days(today.day,exam.day) <= 4;
+    const waiting = days(today.day,exam.day) <= config.lead + 7 ? Math.min(28,idle*2+Math.min(16,turnsSince*2)) : 0;
+    const repeated = sameDay.filter(h => UNIT[h.unit].subject === subject).length;
+    const spread = Math.max(-32,-(previous === subject ? 9 : 0)-repeated*8);
+    const retake = exam.kind === "retake" && !subjectHistory.some(h => h.exam === exam.id && h.mode === "retest");
+    const units = BY_SUBJECT[subject];
+    const retakeUnit = [...units].sort((a,b) => {
+      const weakness = unit => ({hard:3,partial:2,apply:0}[lastAttempt(index.units[unit.id])?.outcome] ?? 1);
+      return weakness(b)-weakness(a) || b.value-a.value || units.indexOf(a)-units.indexOf(b);
+    }).find(u => !u.condition && !u.diagnostic);
+    for (const unit of units) {
+      const conditionDate = exam.day;
+      const left = days(today.day,conditionDate);
+      const pressureDays = Math.ceil((budget.perSubject[subject] || 0)/Math.max(20,state.preferences.weekdays));
+      const lead = Math.max(config.lead,pressureDays);
+      const timeScore = Math.max(-22,Math.min(36,(lead-left)*1.6)) + (left <= 3 ? 17 : 0);
+      const requirements = unit.deps.map(id => dependency(index,id));
+      if (verifiedByDiagnostic(unit,index) || !requirements.every(r=>r.open||r.scaffold)) continue;
+      const scaffold=requirements.some(r=>r.scaffold);
+      const mode = retake && unit === retakeUnit && subjectHistory.length ? "retest" : availableMode(unit,index.units[unit.id],today);
+      if (!mode) continue;
+      if (recent?.unit === unit.id && recent.day === today.day && mode !== "study") continue;
+      const early = left > 9 && config.lead >= 24 && (mode === "study" || mode === "repair");
+      const assessmentPressure=budget.coreShort && budget.worst && conditionDate<=budget.worst.due;
+      const essential = unit.value >= 3;
+      const rank = {study:0,repair:7,probe:-2,review:-18,retest:20}[mode];
+      const score = timeScore + unit.value*8 + rank + waiting + spread +
+ (early ? 10 : 0) +
+        (assessmentPressure ? (essential ? 10 : -25) : 0);
+      const timeToExam=left===0 && exam.time ? minuteOf(exam.time)-today.minute : available;
+      const slot=fit(unit,mode,Math.min(available,timeToExam),!!assessmentPressure&&!extra,index.units[unit.id]);
+      if (!slot) continue;
+      const explanation = mode === "retest" ? "Recurso ativado. Começa pela dificuldade mais relevante registada." :
+        mode === "repair" ? "O último resultado indicou dificuldades. Retoma com um exemplo e uma tentativa curta." :
+        mode === "probe" ? "Decorreram vários dias. Testa o fundamento de novo com uma variação curta." :
+        mode === "review" ? "Chegou o momento de recuperar o conceito de memória e voltar a aplicá-lo." :
+
+        early ? "Esta cadeira precisa de antecedência porque os exercícios dependem de várias bases." :
+        urgentSoon ? "A avaliação está próxima e este objetivo tem prioridade na preparação." :
+        waiting >= 16 ? "É uma prioridade da cadeira e evita adiar mais a sua preparação." :
+        "É um passo útil da sequência e cabe no tempo disponível.";
+      candidates.push({...planned(unit,mode,slot,exam,explanation),scaffold,
+        score,subject,waiting,essential,
+        protected: (idle >= 6 || (turnsSince >= 5 && state.history.length >= 5)) && left <= lead+7});
+    }
+  }
+  if (!candidates.length) return null;
+  // Um prazo obrigatório iminente vence a rotação. Entre restantes, protege uma cadeira
+  // adiada quando há objetivos essenciais nela. O desempate é estável pela ordem editorial.
+  
+  const imminent=candidates.filter(c=>c.essential && days(today.day,DATES.find(d=>d.id===c.exam).day)<=1);
+  const protectedPool = candidates.filter(c => c.protected && c.essential && c.subject !== previous);
+  const pressure = budget.coreShort ? candidates.filter(c => c.essential && c.mode!=="review") : [];
+  const pool=[imminent,protectedPool,pressure,candidates].find(group=>group.length);
+  return pool.sort((a,b) => b.score-a.score || sessions.indexOf(UNIT[a.unit])-sessions.indexOf(UNIT[b.unit]))[0];
+}
+
+function nextSuggestion(state,today) {
+  return recommend(state,today) || recommend(state,today,60,true);
+}
+function projection(state,today,limit=sessions.length*3) {
+  let copy={...state,history:[...state.history],active:null};
+  const picks=[];
+  const maxDay=DATES.at(-1).day;
+  let day=today.day,pending=state.active;
+  for(let i=0;i<100 && day<=maxDay && picks.length<limit;i++,day=after(day,1)) {
+    const current=i===0?{...today}:{day,minute:8*60};
+    if(i>0)copy={...copy,budget:null,ended:""};
+    if(i===0 && state.ended===day && !pending) continue;
+    for(let n=0;n<24 && picks.length<limit && current.minute<1440;n++) {
+      const pick=pending || (picks.length===0 && i===0 ? nextSuggestion(copy,current) : recommend(copy,current));
+      if(!pick)break;
+      pending=null;
+      picks.push(pick);
+      const now=Date.parse(day+"T00:00:00Z")+current.minute*60000;
+      const simulated={...begin(pick,now),elapsed:pick.minutes*60000,since:null,finished:true};
+      copy=logSession({...copy,active:simulated},"apply","",now,current);
+      current.minute+=pick.minutes;
+    }
+  }
+  return picks;
+}
+function manualSession(state,unit,today) {
+  const exam = nextExam(state,unit.subject,today) || DATES.find(d=>d.subject===unit.subject && d.kind==="exam");
+  return planned(unit,"manual",{minutes:unit.full,offset:0,count:unit.activities.length},exam,"");
+}
+function begin(pick,now) {
+  return {unit:pick.unit,mode:pick.mode,minutes:pick.minutes,exam:pick.exam,reason:pick.reason,
+    scaffold:Boolean(pick.scaffold),offset:pick.offset,count:pick.count,elapsed:0,since:now,finished:false};
+}
+function elapsed(active,now) { return active.elapsed + (active.since === null ? 0 : Math.max(0,now-active.since)); }
+function pause(active,now,finished=false) { return {...active,elapsed:elapsed(active,now),since:null,finished}; }
+function logSession(state,outcome,note,now,today,objectives=null,verified=null) {
+  const active = state.active;
+  if (!active?.finished || !Object.hasOwn(OUTCOME,outcome)) return state;
+  const unit=UNIT[active.unit];
+  const finalPart=(active.count===undefined || active.offset+active.count >= unit.activities.length || active.count===0);
+  const checked=objectives === null ? (outcome==="apply" && finalPart ? unit.outcomes.map((_,i)=>i) : []) :
+    objectives.filter(i=>Number.isInteger(i) && i>=0 && i<unit.outcomes.length);
+  const applied=outcome==="apply" && finalPart && objectives!==null && checked.length<unit.outcomes.length ? "partial" : outcome;
+  const minutes = Math.min(720, Math.max(1,Math.ceil(elapsed(active,now)/60000)));
+  const h = {unit:active.unit, mode:active.mode, exam:active.exam, day:today.day, at:now,
+    minutes, planned:active.minutes, outcome:applied, note:note.trim().slice(0,280), objectives:[...new Set(checked)]};
+  if (active.count!==undefined) Object.assign(h,{offset:active.offset,count:active.count});
+  if (finalPart && unit.verifies && Array.isArray(verified)) h.verified=[...new Set(verified.filter(id=>Object.hasOwn(unit.verifies,id)))];
+  return {...state,history:[...state.history,h],active:null,ended:""};
+}
+const dated = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(dayNumber(value)) && after(value,0)===value;
+const whole = (value,min,max) => Number.isInteger(value) && value>=min && value<=max;
+const examId = id=>DATES.some(e=>e.id===id);
+const examMatches = (id,unit)=>DATES.some(e=>e.id===id && e.subject===unit.subject) || (unit.subject==="am" && RETIRED_DATES.includes(id));
+const isObject = value=>value!==null && typeof value==="object" && !Array.isArray(value);
+function validParts(item,unit) {
+  return whole(item.offset,0,unit.activities.length) && whole(item.count,0,unit.activities.length-item.offset);
+}
+function restore(raw) {
+  function check(condition) { if (!condition) throw new Error("Formato de backup inválido ou incompatível."); }
+  check(isObject(raw) && raw.version === 1 && Array.isArray(raw.history) && raw.history.length <= 20000);
+  const state = fresh();
+  state.history = raw.history.map(h => {
+    check(isObject(h) && Object.hasOwn(UNIT,h.unit) && Object.hasOwn(MODE,h.mode) && examMatches(h.exam,UNIT[h.unit]) &&
+      dated(h.day) && whole(h.at,0,8640000000000000) && whole(h.minutes,1,720) && whole(h.planned,8,60) &&
+      Object.hasOwn(OUTCOME,h.outcome) && typeof h.note === "string" && h.note.length <= 280);
+    const out={unit:h.unit,mode:h.mode,exam:h.exam,day:h.day,at:h.at,minutes:h.minutes,planned:h.planned,outcome:h.outcome,note:h.note};
+    if (h.count!==undefined) {
+      check(validParts(h,UNIT[h.unit]));
+      Object.assign(out,{offset:h.offset,count:h.count});
+    }
+    if (h.objectives!==undefined) {
+      check(Array.isArray(h.objectives) && h.objectives.every(i=>whole(i,0,UNIT[h.unit].outcomes.length-1)));
+      out.objectives=[...new Set(h.objectives)];
+    }
+    if (h.verified!==undefined) {
+      const checks=UNIT[h.unit].verifies;
+      check(checks && Array.isArray(h.verified) && h.verified.every(id=>Object.hasOwn(checks,id)));
+      out.verified=[...new Set(h.verified)];
+    }
+    return out;
+  });
+  check(isObject(raw.results) && isObject(raw.conditions));
+  for (const [id,value] of Object.entries(raw.results)) {
+    check((examId(id)||RETIRED_DATES.includes(id)) && isObject(value) && Object.hasOwn(EXAM_STATUS,value.status) &&
+      value.status !== "pending" && dated(value.day));
+    state.results[id] = {status:value.status,day:value.day};
+  }
+  if(raw.retake!==undefined){
+    check(isObject(raw.retake));
+    for(const [id,value] of Object.entries(raw.retake)){
+      check(DATES.some(d=>d.id===id && d.kind==="retake") && value===true);
+      state.retake[id]=true;
+    }
+  }
+  for (const [id,value] of Object.entries(raw.conditions)) {
+    check(CONDITIONS.some(c => c.id === id) && typeof value === "boolean");
+    if (value) state.conditions[id] = true;
+  }
+  if (raw.preferences !== undefined) {
+    check(isObject(raw.preferences) && whole(raw.preferences.weekdays,0,720) && whole(raw.preferences.weekends,0,720));
+    state.preferences = {weekdays:raw.preferences.weekdays,weekends:raw.preferences.weekends};
+  }
+  check(raw.ended === "" || dated(raw.ended));
+  state.ended = raw.ended;
+  if (raw.budget !== null) {
+    check(isObject(raw.budget) && dated(raw.budget.day) && whole(raw.budget.minutes,0,720));
+    state.budget = {day:raw.budget.day,minutes:raw.budget.minutes};
+  }
+  if (raw.active !== null) {
+    const a = raw.active;
+    check(isObject(a) && Object.hasOwn(UNIT,a.unit) && Object.hasOwn(MODE,a.mode) && examMatches(a.exam,UNIT[a.unit]) &&
+      whole(a.minutes,8,60) && whole(a.offset,0,60) &&
+      whole(a.elapsed,0,8640000000000000) && (a.since === null || whole(a.since,0,8640000000000000)) &&
+      typeof a.finished === "boolean" && (!a.finished || a.since === null) && typeof a.scaffold === "boolean" &&
+      typeof a.reason === "string" && a.reason.length <= 240);
+    if(a.count!==undefined) check(validParts(a,UNIT[a.unit]));
+    state.active={unit:a.unit,mode:a.mode,exam:RETIRED_DATES.includes(a.exam)?"am-n":a.exam,minutes:a.minutes,offset:a.offset,elapsed:a.elapsed,
+      since:a.since,finished:a.finished,reason:a.reason,scaffold:a.scaffold};
+    if(a.count!==undefined) state.active.count=a.count;
+    else if(UNIT[a.unit].subject==="ao" && a.mode==="study") {
+      state.active.offset=Math.floor(a.offset/15);state.active.count=Math.floor(a.minutes/15);
+    }
+  }
+  return state;
+}
+
+const escapeMap = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const e = value => String(value ?? "").replace(/[&<>"']/g,char => escapeMap[char]);
+const localDate = new Intl.DateTimeFormat("pt-PT",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const showDay = day => localDate.format(new Date(day+"T12:00:00Z"));
+const formatMinutes = min => min < 60 ? min+" min" : Math.floor(min/60)+" h"+(min%60 ? " "+min%60+" min" : "");
+const sourceLink = (name,url) => '<a href="'+e(url)+'" target="_blank" rel="noopener">'+e(name)+'</a>';
+const $ = id => document.getElementById(id);
+let banner = "";
+let state = fresh();
+let view = "study";
+let studyView = "recommended";
+let chosenUnit = "";
+let chosenPick = null;
+let librarySubject = "";
+let lastSaved = null;
+
+function loadState() {
+  try {
+    const current=localStorage.getItem(KEY);
+    const local=location.protocol==="file:" || ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+    const legacy=current===null && local ? localStorage.getItem(LEGACY_KEY) : null;
+    const data=current??legacy;
+    state=data ? restore(JSON.parse(data)) : fresh();
+    if (legacy!==null) {
+      try { localStorage.setItem(KEY,JSON.stringify(state)); }
+      catch { /* O registo anterior continua disponível para exportação. */ }
+    }
+    banner = "";
+  } catch {
+    banner = "Não foi possível ler o progresso local. Podes recuperá-lo a partir de um backup JSON.";
+  }
+}
+function persist() {
+  try { localStorage.setItem(KEY,JSON.stringify(state)); }
+  catch {
+    banner = "O navegador não conseguiu guardar o progresso. Exporta um backup em Progresso antes de fechar.";
+  }
+}
+function change(next, message="") {
+  state = next;
+  banner = message;
+  persist();
+  render();
+}
+function mastered(unit,history) {
+  return covered(unit,history)===unit.activities.length && lastAttempt(history)?.outcome==="apply";
+}
+function platformOf(source,unit) {
+  const url=source.url||"";
+  const platform=url.includes("moodle")?"Moodle":url.includes("siacua")?"SIACUA":url.includes("github")?"GitHub":
+    url.includes("skilljar")||url.includes("sj-cdn")?"Anthropic":url.includes("postgresql")?"PostgreSQL":url.includes("mongodb")?"MongoDB":url.includes("isc.org")?"ISC Kea":"Nesta aplicação";
+  const course=platform==="SIACUA"?(url.includes("matbas")?"Matemática do Ensino Básico":"Cálculo I"):SUBJECTS[unit.subject].name;
+  return platform+" — "+course;
+}
+function sessionRows(picks,quiet,filter=true) {
+  return picks.map((p,i)=>({...p,position:p.position??i+1})).filter(p=>!filter||!librarySubject||UNIT[p.unit].subject===librarySubject)
+    .map(p=>{const u=UNIT[p.unit];return `<button class="library-session ${quiet?"completed-row":""} ${p.state==="Próxima sessão"?"next-row":""}" type="button" data-action="choose" data-unit="${e(p.unit)}"${Number.isInteger(p.sequence)?' data-sequence="'+p.sequence+'"':""}>
+      <span class="sequence-number">${p.position}</span><span><strong>${e(u.title)}</strong><small>${e(SUBJECTS[u.subject].name)}${p.state?" · "+e(p.state):""}</small></span><span class="library-duration">${p.minutes} min</span></button>`;}).join("");
+}
+function pickCard(pick,active,toolsHtml,notice) {
+  const unit=UNIT[pick.unit], exam=DATES.find(d=>d.id===pick.exam);
+  const review=!["study","manual"].includes(pick.mode);
+  const count=pick.count ?? unit.activities.length, offset=pick.count===undefined ? 0 : pick.offset;
+  const history=summarize(state).units[unit.id];
+  const last=lastAttempt(history);
+  const repairCount=failedRepairs(history);
+  const missing=unit.outcomes.find((_,i)=>!last?.objectives?.includes(i)) || unit.outcomes[0];
+  const retry=unit.activities[Math.max(0,Math.min(unit.activities.length-1,covered(unit,history)-1))];
+  const items=pick.mode==="repair" ? [
+    "Localiza o erro no objetivo: "+missing+" "+(unit.preparation||(unit.diagnostic?"Compara a tua resposta com a correção da primeira alínea em que bloqueaste. Identifica o passo que faltou.":"Revê a regra no primeiro material desta sessão e reconstrói um exemplo passo a passo.")),
+    repairCount>=2 ? "Reduz a tarefa a um único passo. Explica-o com o exemplo aberto e repete-o sem apoio com outro dado." : (unit.recovery||"Refaz só a parte em que bloqueaste, alterando um valor ou cenário: "+retry),
+    "Testa esse passo sem consulta. Regista o que conseguiste fazer sozinho e o que ainda precisa de apoio."
+  ] : review ? [
+    "Sem consulta, explica ou escreve o primeiro passo para: "+missing,
+    (unit.recovery || "Usa a mesma técnica num valor ou cenário diferente. Usa esta atividade de referência: "+retry),
+    "Confere o resultado no material e escreve em que ponto ainda precisaste de apoio."
+  ] : unit.activities.slice(offset,offset+count).map((activity,i)=>i===0 && offset===0 && unit.preparation ? unit.preparation+" Depois, "+activity[0].toLowerCase()+activity.slice(1) : activity);
+  const minute=items.map((_,i)=>Math.floor(pick.minutes/items.length)+(i<pick.minutes%items.length?1:0));
+  const split=!review && count<unit.activities.length;
+  const actions=active ? timerControls(active) : !state.active ?
+    '<div class="row session-actions"><button class="primary" data-action="start" type="button">'+(studyView==="selected"&&!chosenPick&&last?"Repetir sessão":studyView==="recommended"&&pick.minutes>remainingToday(state,context())?"Continuar a estudar":"Iniciar sessão")+'</button>'+(studyView==="selected"&&chosenPick?'<button class="quiet" type="button" data-action="choose-full">Ver sessão completa</button>':"")+'</div>' :
+    '<div class="row session-actions"><button class="quiet" type="button" data-action="recommended">Voltar à sessão ativa</button></div>';
+  const list=values=>'<ul class="topic-list">'+values.map(x=>'<li>'+e(x)+'</li>').join("")+'</ul>';
+  const problems=unit.prompt || unit.diagnostic;
+  const materials=unit.sources.map(s=>`<li><strong>${e(s.name)}</strong><span class="small material-meta">${e(platformOf(s,unit))} · ${e(s.type)}</span>
+    <p class="small">${e(s.location || "Secção ou páginas não confirmadas. Usa o título e a atividade acima para orientar a consulta.")}</p>
+    ${s.url ? sourceLink("Abrir recurso",s.url) : ""}</li>`).join("");
+  return `<article aria-labelledby="session-title"><div class="session-card">
+    <div class="eyeline"><span class="subject-name">${e(SUBJECTS[unit.subject].name)}</span><span class="duration nowrap">${pick.minutes} min</span></div>
+    <h2 class="session-title" id="session-title" tabindex="-1">${e(unit.title)}</h2>
+    <p class="small">${e(exam.title)} · ${e(showDay(exam.day))}${exam.time ? " · "+e(exam.time) : ""}</p>
+    <p class="session-meta">${e(review?MODE[pick.mode]:unit.stage)}${split ? " · Atividades "+(offset+1)+"–"+(offset+count)+" de "+unit.activities.length : ""}</p>
+    ${actions}</div>${toolsHtml}${notice}
+    ${active?.finished ? resultForm(active,unit) : ""}
+    <div class="study-paper">
+      ${pick.scaffold ? '<p class="small support-note">Faz esta introdução com o exemplo e as notas à vista. A dificuldade anterior continua por consolidar. Só regista domínio se conseguires repetir sozinho.</p>' : ""}
+      <h2>Como estudar</h2><ol class="activities">${items.map((activity,i)=>`<li><span class="small nowrap">${minute[i]} min</span><span>${e(activity)}</span></li>`).join("")}</ol>
+      ${problems ? '<div class="session-materials"><h2>Exercícios nesta sessão</h2>'+list(problems)+'</div>' : ""}
+      <div class="session-materials"><h2>Materiais</h2><ul class="materials">${materials}</ul></div>
+      <div class="session-materials"><h2>No fim, tens de saber</h2>${list(review?[missing]:unit.outcomes)}</div>
+      ${last && (!active || pick.mode==="repair") && unit.solution && covered(unit,history)===unit.activities.length ? '<details class="session-reason"><summary>Soluções de uma tentativa anterior</summary>'+list(unit.solution)+'</details>' : ""}
+      ${pick.reason ? '<p class="small support-note">'+e(pick.reason)+'</p>' : ""}
+    </div></article>`;
+}
+function timerControls(active) {
+  if (active.finished) return '<div class="row session-actions"><button class="primary" type="button" data-action="go-feedback">Registar resultado</button><button type="button" data-action="resume">Retomar sessão</button></div>';
+  return `<div class="row session-actions"><output class="timer" id="timer" aria-label="Tempo restante" aria-live="off"></output>
+    <button class="primary" type="button" data-action="finish">Concluir sessão</button>
+    <button type="button" data-action="${active.since === null ? "resume" : "pause"}">${active.since === null ? "Retomar" : "Pausar"}</button>
+    <button type="button" class="quiet" data-action="cancel">Cancelar</button></div>`;
+}
+function resultForm(active,unit) {
+  const full=active.count===undefined || active.count===0 || active.offset+active.count>=unit.activities.length;
+  const checks=full && unit.outcomes.length>1 ? `<fieldset id="objective-checks" hidden><legend>O que conseguiste aplicar?</legend>
+    ${unit.outcomes.map((item,i)=>`<label class="choice"><input type="checkbox" name="objective" value="${i}"> ${e(item)}</label>`).join("")}</fieldset>` : "";
+  const evidence=full && unit.verifies && ["study","manual"].includes(active.mode) ? `<fieldset><legend>Fundamentos confirmados sem ajuda</legend><p class="small">Assinala apenas os que resolveste e conseguiste explicar. A Roadmap dispensa os fundamentos confirmados.</p>${Object.entries(unit.verifies).map(([id,label])=>`<label class="choice"><input type="checkbox" name="verified" value="${e(id)}"> ${e(label)}</label>`).join("")}</fieldset>` : "";
+  return `<form id="feedback" class="card"><fieldset class="choice-list"><legend>Como correu?</legend>
+    ${Object.entries(OUTCOME).map(([id,label])=>`<label class="choice"><input type="radio" name="outcome" value="${id}" required> ${e(label)}</label>`).join("")}</fieldset>
+    ${checks}${evidence}<label for="note">Nota curta (opcional)</label><textarea id="note" name="note" maxlength="280"></textarea>
+    <div class="row actions"><button class="primary" type="submit">Guardar resultado</button></div></form>`;
+}
+function budgetForm(today) {
+  return `<form class="row" id="budget"><label for="budget-min">Tempo total hoje (min)</label>
+    <input id="budget-min" type="number" name="budget" min="0" max="720" step="1" value="${budgetFor(state,today)}" required inputmode="numeric">
+    <button type="submit">Adaptar sessão</button></form>`;
+}
+function renderLibrary(today,forecast) {
+  const index=summarize(state);
+  const options=Object.entries(SUBJECTS).map(([id,subject])=>
+    '<option value="'+e(id)+'"'+(librarySubject===id?" selected":"")+'>'+e(subject.name)+'</option>').join("");
+  const pickIds=new Set(forecast.map(p=>p.unit));
+  const completed=sessionRows(sessions.filter(u=>mastered(u,index.units[u.id])&&!pickIds.has(u.id))
+    .sort((a,b)=>lastAttempt(index.units[a.id]).at-lastAttempt(index.units[b.id]).at)
+    .map(u=>({unit:u.id,minutes:u.full,state:"Concluída"})),true);
+  const ordered=forecast.map((p,i)=>({...p,sequence:i,position:i+1,state:i===0?"Próxima sessão":p.mode==="repair"?"A consolidar":"Prevista"}))
+    .filter(p=>!librarySubject||UNIT[p.unit].subject===librarySubject);
+  const upcoming=sessionRows(ordered.slice(0,5),false,false);
+  const later=sessionRows(ordered.slice(5),false,false);
+  const deferred=sessionRows(sessions.filter(u=>!pickIds.has(u.id)&&!mastered(u,index.units[u.id])&&!verifiedByDiagnostic(u,index))
+    .map(u=>({unit:u.id,minutes:u.full,state:lastAttempt(index.units[u.id])?"A consolidar":"Prevista"})),false);
+  return `<section aria-labelledby="library-title"><div class="library-head"><h2 id="library-title" tabindex="-1">Roadmap</h2>
+    <label for="library-subject">Disciplina <select id="library-subject"><option value="">Todas</option>${options}</select></label></div>
+    <p class="small">Previsão ajustável para todas as avaliações ativas. A sequência supõe que conseguirás aplicar o que estudas em cada sessão.</p>
+    ${upcoming || '<p class="small">Sem sessões previstas para este filtro ou para o tempo disponível antes das avaliações.</p>'}
+    ${later ? '<details class="deadline-disclosure"><summary>Ver as restantes sessões</summary>'+later+'</details>' : ""}
+    ${deferred ? '<details class="deadline-disclosure"><summary>Fora da previsão atual</summary><p class="small">Sessões sem tempo, sem avaliação ativa ou com pré-requisitos pendentes.</p>'+deferred+'</details>' : ""}
+    ${completed ? '<details class="deadline-disclosure"><summary>Concluídas</summary>'+completed+'</details>' : ""}
+  </section>`;
+}
+function renderStudy(today) {
+  const auto=studyView==="recommended", selected=studyView==="selected" && Object.hasOwn(UNIT,chosenUnit);
+  const forecast=projection(state,today,auto?4:undefined);
+  const header=`<h1 class="view-title">Estudar</h1><div class="study-switch" role="group" aria-label="Modo de estudo">
+    <button type="button" data-action="recommended" aria-pressed="${auto}">${state.active?"Sessão ativa":"Recomendada"}</button>
+    <button type="button" data-action="library" aria-pressed="${!auto}">Roadmap</button></div>`;
+  if(!auto&&!selected) { $("study").innerHTML=header+renderLibrary(today,forecast);return; }
+  const available=remainingToday(state,today), paused=state.ended===today.day;
+  const pick=selected?(chosenPick||manualSession(state,UNIT[chosenUnit],today)):state.active||(!paused?nextSuggestion(state,today):null);
+  const shortage=auto&&workload(state,today).worst;
+  const tools=state.active?"":`<div class="study-tools"><details class="time-control">
+    <summary>Tempo hoje · ${formatMinutes(available)} disponíveis</summary><div class="time-body">${budgetForm(today)}
+    <form id="usual-time"><label class="row">Dias úteis <input type="number" name="weekdays" min="0" max="720" step="1" value="${state.preferences.weekdays}" required> min</label>
+    <label class="row">Fim de semana <input type="number" name="weekends" min="0" max="720" step="1" value="${state.preferences.weekends}" required> min</label>
+    <button type="submit">Guardar disponibilidade</button></form></div></details>
+    <button class="quiet" type="button" data-action="${paused?"continue":"end"}">${paused?"Continuar hoje":"Terminar por hoje"}</button></div>`;
+  const solved=lastSaved && UNIT[lastSaved];
+  const result=solved?.solution && covered(solved,summarize(state).units[solved.id])===solved.activities.length ? '<details class="deadline-disclosure"><summary>Soluções da sessão que acabaste de registar</summary><ul>'+UNIT[lastSaved].solution.map(x=>'<li>'+e(x)+'</li>').join("")+'</ul></details>' : "";
+  const notice=(pick && !state.active && pick.minutes>available && auto ? '<p class="small support-note">O tempo previsto para hoje não chega para esta parte. Podes começar mesmo assim.</p>' : "")+
+    (shortage && !state.active && !paused ? `<p class="intro alert">Faltam pelo menos ${formatMinutes(shortage.short)} de disponibilidade até ${e(showDay(shortage.due))}. A previsão dá prioridade aos fundamentos e questões essenciais.</p>` : "");
+  const following=auto?sessionRows(forecast.slice(pick?1:0,pick?4:3).map((p,i)=>({...p,sequence:i+(pick?1:0)})),false,false):"";
+  $("study").innerHTML=header+(pick?pickCard(pick,auto?state.active:null,tools,notice):
+    '<div class="session-card"><h2 id="session-title" tabindex="-1">'+(paused?"Estudo terminado por hoje":"Sem recomendação para este momento")+'</h2><p class="small">A Roadmap mostra o que fica previsto ou ainda falta.</p></div>'+tools+notice)+
+    result+(following?'<section class="study-paper"><h2>Próximas três sessões</h2>'+following+'</section>':"");
+  updateClock();
+}
+function updateClock(now=Date.now()) {
+  const output = $("timer");
+  if (!output || !state.active) return;
+  const remaining = Math.max(0,Math.ceil((state.active.minutes*60000-elapsed(state.active,now))/1000));
+  const value = String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+  if (output.textContent !== value) output.textContent = value;
+}
+function statusOf(history,unit) {
+  const last=lastAttempt(history);
+  if (!last) return "Prevista";
+  if (mastered(unit,history)) return "Concluída · objetivos atingidos";
+  if (last.outcome !== "apply") return "A consolidar";
+  return "Em curso";
+}
+function renderProgress(today) {
+  const index=summarize(state);
+  const work=workload(state,today,index).perSubject;
+  const total=state.history.reduce((sum,h)=>sum+h.minutes,0);
+  const remaining=Object.values(work).reduce((sum,time)=>sum+time,0);
+  const groups=Object.entries(SUBJECTS).map(([id,subject])=>{
+    const units=BY_SUBJECT[id];
+    const hit=units.filter(u=>mastered(u,index.units[u.id])||verifiedByDiagnostic(u,index)).length;
+    const complete=units.filter(u=>covered(u,index.units[u.id])===u.activities.length).length;
+    const pending=units.filter(u=>lastAttempt(index.units[u.id])?.outcome && lastAttempt(index.units[u.id]).outcome!=="apply").length;
+    const exam=nextExam(state,id,today) || DATES.find(d=>d.subject===id && d.kind!=="retake");
+    const lines=units.map(u=>'<li>'+e(u.title)+' <span class="small">· '+e(verifiedByDiagnostic(u,index)?'Validada no diagnóstico':statusOf(index.units[u.id],u))+'</span></li>').join("");
+    return `<details class="subject-progress"><summary>
+      <span class="subject-progress-title"><strong>${e(subject.name)}</strong><time datetime="${exam.day}">${e(showDay(exam.day))}</time></span>
+      <progress value="${hit}" max="${units.length}" aria-label="${e(subject.name)} · sessões com objetivos atingidos"></progress>
+      <span class="small subject-progress-meta"><span>${complete}/${units.length} sessões realizadas</span><span>${hit} com objetivos atingidos</span><span>${Object.hasOwn(work,id)?formatMinutes(work[id])+" por estudar":"Sem avaliação ativa"}</span>
+      ${pending?'<span class="pending-text">'+pending+' a consolidar</span>':""}</span></summary><ul>${lines}</ul></details>`;
+  }).join("");
+  const history=[...state.history].reverse().map(h=>{
+    const unit=UNIT[h.unit];
+    return `<article class="line"><strong>${e(unit.title)}</strong><div class="small">${e(showDay(h.day))} · ${e(SUBJECTS[unit.subject].name)} · ${h.minutes} min</div>
+      <p>${e(OUTCOME[h.outcome])}</p>${h.note?'<p class="small">'+e(h.note)+'</p>':""}</article>`;
+  }).join("");
+  $("progress").innerHTML=`<h1 class="view-title">Progresso</h1><div class="card total">
+    <div><strong>${formatMinutes(total)}</strong><span class="small">Tempo estudado</span></div>
+    <div><strong>${state.history.length}</strong><span class="small">Sessões registadas</span></div>
+    <div><strong>${formatMinutes(remaining)}</strong><span class="small">Por estudar</span></div></div>
+    <section aria-label="Progresso por disciplina">${groups}</section>
+    <details class="deadline-disclosure"><summary>Histórico</summary>${history||'<p class="small">As sessões guardadas aparecem aqui.</p>'}</details>
+    <details class="deadline-disclosure"><summary>Backup</summary><div class="row actions"><button type="button" data-action="export">Exportar JSON</button>
+    <button type="button" data-action="import">Importar JSON</button><input id="file-backup" type="file" accept=".json,application/json" hidden></div></details>`;
+}
+const monthText=new Intl.DateTimeFormat("pt-PT",{month:"long",year:"numeric",timeZone:"UTC"});
+const weekdayText=new Intl.DateTimeFormat("pt-PT",{weekday:"short",timeZone:"UTC"});
+function countdown(delta) {
+  return delta===0 ? "Hoje" : delta===1 ? "Amanhã" : "Em "+delta+" dias";
+}
+function examLine(exam,today) {
+  const delta=days(today.day,exam.day);
+  const past=passedTime(exam,today);
+  const active=isActive(state,exam);
+  const result=state.results[exam.id]?.status;
+  const current=result ? EXAM_STATUS[result] : !active ? "Contingência" : past ? "Resultado por registar" :
+    (exam.kind==="retake" ? "Ativo · " : "")+countdown(delta);
+  const style=result || (!active ? "inactive" : past ? "pending" : "planned");
+  const options=Object.entries(EXAM_STATUS).map(([id,label])=>'<option value="'+id+'"'+((result||"pending")===id?" selected":"")+'>'+label+'</option>').join("");
+  const date=new Date(exam.day+"T12:00:00Z");
+  const togglable=exam.kind==="retake" && !past && !result && state.results[exam.parent]?.status!=="failed";
+  const name=exam.subject==="ao"||exam.subject==="ar"?exam.title:SUBJECTS[exam.subject].name;
+  const subtitle=[exam.subject==="ao"||exam.subject==="ar"?"":exam.title,exam.time].filter(Boolean).join(" · ");
+  return `<div class="agenda-day">
+    <time class="day-tile" datetime="${exam.day}" aria-label="${e(showDay(exam.day))}"><strong>${Number(exam.day.slice(-2))}</strong><small>${e(weekdayText.format(date).replace(".",""))}</small></time>
+    <article class="agenda-event" data-assessment="${exam.id}">
+      <div class="exam-head"><h3>${e(name)}</h3><span class="badge" data-status="${e(style)}">${e(current)}</span></div>
+      ${subtitle?'<p class="exam-date">'+e(subtitle)+'</p>':""}
+      ${togglable?'<button class="retake-toggle quiet" type="button" data-action="activate-retake" data-exam="'+exam.id+'">'+(active?"Desativar recurso":"Ativar recurso")+'</button>':""}
+      ${active&&delta<=0?'<label class="row exam-result">Resultado <select name="exam" aria-label="'+e("Resultado: "+name+" · "+exam.title)+'" data-exam="'+exam.id+'">'+options+'</select></label>':""}
+    </article></div>`;
+}
+function renderDates(today) {
+  const next=DATES.find(exam=>isActive(state,exam)&&!state.results[exam.id]&&!passedTime(exam,today));
+  const title=next&&(next.subject==="ao"||next.subject==="ar"?next.title:SUBJECTS[next.subject].name);
+  const headline=next?`<section class="next-exam" aria-label="Próxima avaliação">
+    <div><p class="next-label">Próxima avaliação</p><h2>${e(title)}</h2><p class="small">${e(showDay(next.day))}${next.time?" · "+e(next.time):""}</p></div>
+    <strong>${e(countdown(days(today.day,next.day)))}</strong></section>`:"";
+  const months=new Map();
+  for (const exam of DATES) {
+    const month=exam.day.slice(0,7);
+    if (!months.has(month)) months.set(month,[]);
+    months.get(month).push(exam);
+  }
+  const calendar=[...months].map(([month,exams])=>{
+    const label=monthText.format(new Date(month+"-01T12:00:00Z"));
+    return `<section class="agenda"><h2>${e(label[0].toUpperCase()+label.slice(1))}</h2>${exams.map(exam=>examLine(exam,today)).join("")}</section>`;
+  }).join("");
+  const conditions=CONDITIONS.map(c=>`<article class="line"><h3>${e(SUBJECTS[c.subject].name)} · ${e(c.label)}</h3>
+    <p class="condition-text">${e(c.detail)} ${c.url?sourceLink("Consultar fonte",c.url):""}</p>
+    <label class="choice"><input type="checkbox" data-condition="${e(c.id)}" ${state.conditions[c.id]?"checked":""}> Já confirmei ou deixei resolvido</label></article>`).join("");
+  $("dates").innerHTML=`<h1 class="view-title">Prazos</h1>${headline}${calendar}
+    <details class="deadline-disclosure"><summary>Condições de admissão e entrega</summary>${conditions}</details>`;
+}
+function render() {
+  const today = context();
+  $("status").textContent = banner;
+  for (const button of document.querySelectorAll("[data-tab]")) {
+    const shown = button.dataset.tab === view;
+    button.setAttribute("aria-selected",shown);
+    button.tabIndex = shown ? 0 : -1;
+    $(button.dataset.tab).hidden = !shown;
+  }
+  if (view === "study") renderStudy(today);
+  else if (view === "progress") renderProgress(today);
+  else renderDates(today);
+}
+
+function exportBackup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "estudo-"+context().day+".json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function importBackup(file) {
+  if (!file) return;
+  try {
+    if (file.size > 12000000) throw new Error("O ficheiro é demasiado grande para um backup desta aplicação.");
+    const restored = restore(JSON.parse(await file.text()));
+    if ((state.active || state.history.length || Object.keys(state.results).length || Object.keys(state.retake).length ||
+      Object.keys(state.conditions).length || state.budget || state.preferences.weekdays !== WEEKDAY ||
+      state.preferences.weekends !== WEEKEND) &&
+      !confirm("Substituir o progresso e preferências locais pelo backup selecionado?")) return;
+    change(restored,"Backup importado.");
+  } catch (error) {
+    banner = error instanceof SyntaxError ? "O ficheiro escolhido não contém JSON válido." : error.message;
+    render();
+  }
+}
+function act(action,data={}) {
+  const now = Date.now();
+  const today = context(now);
+  switch (action) {
+    case "start": {
+      const pick = !state.active && (studyView === "selected" && Object.hasOwn(UNIT,chosenUnit) ? (chosenPick||manualSession(state,UNIT[chosenUnit],today)) : !state.ended || state.ended!==today.day ? nextSuggestion(state,today) : null);
+      if (pick) {
+        studyView = "recommended";
+        chosenUnit = "";
+        chosenPick = null;
+        change({...state,active:begin(pick,now),ended:""});
+      }
+      break;
+    }
+    case "library":
+      studyView = "library";
+      render();
+      $("library-title")?.focus({preventScroll:true});
+      window.scrollTo(0,0);
+      break;
+    case "recommended":
+      studyView = "recommended";
+      chosenUnit = "";
+      chosenPick = null;
+      render();
+      $("session-title")?.focus({preventScroll:true});
+      window.scrollTo(0,0);
+      break;
+    case "choose":
+      if (Object.hasOwn(UNIT,data.unit)) {
+        view = "study";
+        studyView = "selected";
+        chosenUnit = data.unit;
+        const projected=data.sequence===undefined?null:projection(state,today,Number(data.sequence)+1)[Number(data.sequence)];
+        chosenPick=projected?.unit===chosenUnit?projected:null;
+        render();
+        $("session-title")?.focus({preventScroll:true});
+        window.scrollTo(0,0);
+      }
+      break;
+    case "activate-retake": {
+      const exam=DATES.find(d=>d.id===data.exam && d.kind==="retake");
+      if (!exam || passedTime(exam,today)) break;
+      const retake={...state.retake};
+      if (retake[exam.id]) delete retake[exam.id];
+      else retake[exam.id]=true;
+      change({...state,retake});
+      document.querySelector('[data-action="activate-retake"][data-exam="'+exam.id+'"]')?.focus({preventScroll:true});
+      break;
+    }
+    case "choose-full":
+      chosenPick=null;
+      render();
+      $("session-title")?.focus({preventScroll:true});
+      break;
+    case "pause":
+      if (state.active?.since != null) change({...state,active:pause(state.active,now)});
+      break;
+    case "resume":
+      if (state.active?.since === null) change({...state,active:{...state.active,since:now,finished:false}});
+      break;
+    case "finish":
+      if (state.active) {
+        change({...state,active:pause(state.active,now,true)});
+        $("feedback")?.querySelector("input").focus();
+      }
+      break;
+    case "go-feedback": $("feedback")?.querySelector("input").focus(); break;
+    case "cancel":
+      if (state.active && confirm("Cancelar esta sessão sem a registar?")) change({...state,active:null});
+      break;
+    case "end": if (!state.active) change({...state,ended:today.day}); break;
+    case "continue": change({...state,ended:""}); break;
+    case "export": exportBackup(); break;
+    case "import": $("file-backup")?.click(); break;
+  }
+}
+
+function init() {
+  loadState();
+  document.querySelector("nav").addEventListener("click",event=>{
+    const button = event.target.closest("[data-tab]");
+    if (!button) return;
+    view = button.dataset.tab;
+    if (banner === "Sessão guardada." && view !== "study") banner = "";
+    render();
+    window.scrollTo(0,0);
+  });
+  document.querySelector("nav").addEventListener("keydown",event=>{
+    const ids = ["study","progress","dates"];
+    const i = ids.indexOf(view);
+    const next = {ArrowLeft:ids[(i+2)%3],ArrowRight:ids[(i+1)%3],Home:ids[0],End:ids[2]}[event.key];
+    if (!next) return;
+    event.preventDefault();
+    view = next;
+    if (banner === "Sessão guardada." && view !== "study") banner = "";
+    render();
+    $("tab-"+next).focus({preventScroll:true});
+    window.scrollTo(0,0);
+  });
+  document.querySelector("main").addEventListener("click",event=>{
+    const control = event.target.closest("[data-action]");
+    if (control) act(control.dataset.action,control.dataset);
+  });
+  document.querySelector("main").addEventListener("submit",event=>{
+    event.preventDefault();
+    const form = event.target;
+    const data = new FormData(form);
+    const now = Date.now();
+    const today = context(now);
+    if (form.id === "budget") {
+      const value = Number(data.get("budget"));
+      if (whole(value,0,720)) change({...state,budget:{day:today.day,minutes:value},ended:""});
+    } else if (form.id === "usual-time") {
+      const weekdays = Number(data.get("weekdays"));
+      const weekends = Number(data.get("weekends"));
+      if (whole(weekdays,0,720) && whole(weekends,0,720)) change({...state,preferences:{weekdays,weekends}},"Disponibilidade guardada.");
+    } else if (form.id === "feedback") {
+      const objectives=$("objective-checks") && data.get("outcome")!=="apply" ? data.getAll("objective").map(Number) : null;
+      const evidence=form.querySelector("[name=verified]") ? data.getAll("verified") : null;
+      const next = logSession(state,data.get("outcome"),String(data.get("note") || ""),now,today,objectives,evidence);
+      if (next !== state) {
+        lastSaved=state.active.unit;
+        studyView="recommended";
+        change(next,"Sessão guardada.");
+        $("session-title")?.focus({preventScroll:true});
+        window.scrollTo(0,0);
+      }
+    }
+  });
+  document.querySelector("main").addEventListener("change",event=>{
+    const input = event.target;
+    if (input.id === "file-backup") {
+      const file = input.files[0];
+      input.value = "";
+      void importBackup(file);
+    } else if (input.name === "outcome") {
+      if($("objective-checks")) $("objective-checks").hidden=input.value==="apply";
+    } else if (input.id === "library-subject" && (!input.value || Object.hasOwn(SUBJECTS,input.value))) {
+      librarySubject = input.value;
+      render();
+      $("library-subject")?.focus({preventScroll:true});
+    } else if (input.dataset.exam && Object.hasOwn(EXAM_STATUS,input.value)) {
+      const results = {...state.results};
+      if (input.value === "pending") delete results[input.dataset.exam];
+      else results[input.dataset.exam] = {status:input.value,day:context().day};
+      change({...state,results});
+      [...document.getElementsByName("exam")].find(field => field.dataset.exam === input.dataset.exam)?.focus({preventScroll:true});
+    } else if (input.dataset.condition) {
+      change({...state,conditions:{...state.conditions,[input.dataset.condition]:input.checked}});
+    }
+  });
+  window.addEventListener("storage",event=>{
+    if (event.key === KEY) { loadState(); render(); }
+  });
+  let day = context().day;
+  setInterval(()=>{
+    const today = context();
+    if (today.day !== day) {
+      day = today.day;
+      if (!state.active) render();
+    }
+    updateClock();
+  },500);
+  render();
+}
+function initOffline() {
+  if (!("serviceWorker" in navigator) || !window.isSecureContext || location.protocol==="file:") return;
+  const worker=navigator.serviceWorker;
+  const indicate=()=>{ $("offline-ready").hidden=!worker.controller; };
+  worker.addEventListener("controllerchange",indicate);
+  worker.register("./sw.js",{updateViaCache:"none"}).then(()=>worker.ready).then(indicate)
+    .catch(error=>console.warn("Não foi possível preparar o acesso offline.",error));
+}
+if (typeof document !== "undefined") {
+  init();
+  initOffline();
+  window.addEventListener("pageshow",()=>updateClock());
+  document.addEventListener("visibilitychange",()=>{ if (!document.hidden) updateClock(); });
+}
+</script>
+</body>
+</html>
+
